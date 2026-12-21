@@ -1,0 +1,13 @@
+# Logs
+Data/logs/
+# Sessions
+Data/sessions/
+# Configs
+Data/settings.json
+Data/settings.json.bak
+# Dependencies
+node_modules/
+package-lock.json
+# System
+.DS_Store
+*.log
