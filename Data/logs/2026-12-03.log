@@ -1,0 +1,344 @@
+2026-12-03T21:51:55.776Z panel_open {}
+2026-12-03T21:51:55.971Z panel_closed {"why":"blur","ms":195}
+2026-12-03T21:51:56.439Z start {"version":"0.2.12","platform":"win32","model":null}
+2026-12-03T21:52:02.898Z tray_show {"result":"shown","tries":1}
+2026-12-03T21:52:06.842Z panel_open {}
+2026-12-03T21:52:16.453Z update_status {"state":"off","manual":false}
+2026-12-03T21:53:40.343Z voice_model {"phase":"start","dir":"C:\\Users\\gelso\\AppData\\Local\\Jarvis\\models\\parakeet-tdt-0.6b-v3-int8"}
+2026-12-03T21:55:23.184Z voice_model {"phase":"ready"}
+2026-12-03T22:01:49.540Z request {"turn":1,"model":"gemini-3.8-flash","chars":1506,"image":false,"session":"20261203-190149-63d3ac"}
+2026-12-03T22:01:49.617Z live {"memory":"4c46eef4","chars":1111}
+2026-12-03T22:02:37.219Z request_done {"turn":1,"ms":47679,"calls":0,"tools":0,"in":0,"cacheRead":0,"cacheWrite":0,"out":0}
+2026-12-03T22:04:45.221Z panel_open {}
+2026-12-03T22:05:47.161Z request {"turn":2,"model":"gemini-3.8-flash","chars":27,"image":false,"session":"20261203-190237-7ba9e1"}
+2026-12-03T22:05:47.163Z live {"memory":"4c46eef4","chars":839}
+2026-12-03T22:05:53.330Z panel_closed {"why":"blur","ms":68109}
+2026-12-03T22:06:09.686Z stopped {"by":"listening"}
+2026-12-03T22:06:20.109Z live {"memory":null,"chars":679}
+2026-12-03T22:06:20.107Z request {"turn":3,"model":"gemini-3.8-flash","chars":34,"image":false,"session":"20261203-190237-7ba9e1"}
+2026-12-03T22:06:28.718Z stopped {"by":"listening"}
+2026-12-03T22:06:28.719Z request_done {"turn":3,"ms":8612,"calls":0,"tools":0,"in":0,"cacheRead":0,"cacheWrite":0,"out":0}
+2026-12-03T22:06:31.999Z request {"turn":4,"model":"gemini-3.8-flash","chars":1,"image":false,"session":"20261203-190237-7ba9e1"}
+2026-12-03T22:06:32.001Z live {"memory":null,"chars":679}
+2026-12-03T22:06:36.393Z stopped {"by":"listening"}
+2026-12-03T22:06:36.394Z request_done {"turn":4,"ms":4395,"calls":0,"tools":0,"in":0,"cacheRead":0,"cacheWrite":0,"out":0}
+2026-12-03T22:06:38.790Z request {"turn":5,"model":"gemini-3.8-flash","chars":12,"image":false,"session":"20261203-190237-7ba9e1"}
+2026-12-03T22:06:38.792Z live {"memory":null,"chars":679}
+2026-12-03T22:06:45.181Z stopped {"by":"listening"}
+2026-12-03T22:06:45.182Z request_done {"turn":5,"ms":6392,"calls":0,"tools":0,"in":0,"cacheRead":0,"cacheWrite":0,"out":0}
+2026-12-03T22:06:48.677Z request {"turn":6,"model":"gemini-3.8-flash","chars":13,"image":false,"session":"20261203-190237-7ba9e1"}
+2026-12-03T22:06:48.679Z live {"memory":null,"chars":679}
+2026-12-03T22:06:59.383Z stopped {"by":"listening"}
+2026-12-03T22:06:59.384Z request_done {"turn":6,"ms":10707,"calls":0,"tools":0,"in":0,"cacheRead":0,"cacheWrite":0,"out":0}
+2026-12-03T22:07:01.600Z request {"turn":7,"model":"gemini-3.8-flash","chars":14,"image":false,"session":"20261203-190237-7ba9e1"}
+2026-12-03T22:07:01.602Z live {"memory":null,"chars":679}
+2026-12-03T22:07:08.510Z stopped {"by":"listening"}
+2026-12-03T22:07:08.511Z request_done {"turn":7,"ms":6911,"calls":0,"tools":0,"in":0,"cacheRead":0,"cacheWrite":0,"out":0}
+2026-12-03T22:07:09.945Z request {"turn":8,"model":"gemini-3.8-flash","chars":5,"image":false,"session":"20261203-190237-7ba9e1"}
+2026-12-03T22:07:09.947Z live {"memory":null,"chars":679}
+2026-12-03T22:07:10.259Z error prompt failed ProviderError: Gemini API error (429): {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.8-flash, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\nPlease retry in 9h52m53.390667943s.",
+    "status": "RESOURCE_EXHAUSTED",
+    "details": [
+      {
+        "@type": "type.googleapis.com/google.rpc.Help",
+        "links": [
+          {
+            "description": "Learn more about Gemini API quotas",
+            "url": "https://aistudio.google.com/docs/rate-limits"
+          }
+        ]
+      },
+      {
+        "@type": "type.googleapis.com/google.rpc.QuotaFailure",
+        "violations": [
+          {
+            "description": "Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.",
+            "quotaMetric": "generativelanguage.googleapis.com/generate_content_free_tier_requests",
+            "quotaId": "GenerateRequestsPerDayPerProjectPerModel-FreeTier",
+            "quotaDimensions": {
+              "model": "gemini-3.8-flash",
+              "location": "global"
+            },
+            "quotaValue": "20"
+          }
+        ]
+      },
+      {
+        "@type": "type.googleapis.com/google.rpc.RetryInfo",
+        "retryDelay": "35573s"
+      }
+    ]
+  }
+}
+
+    at fetchGemini (file:///C:/Users/gelso/AppData/Local/Jarvis/sidecar/sidekick.mjs:107302:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async runStream5 (file:///C:/Users/gelso/AppData/Local/Jarvis/sidecar/sidekick.mjs:107342:35)
+    at async _StreamResult._nextWit
+2026-12-03T22:07:10.257Z problem {"code":"E23","area":"reply","known":true,"raw":"ProviderError: Gemini API error (429): {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.8-flash, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 9h52m53.390667943s.\",\n    \"status\": \"RESOURCE_EXHAUSTED\",\n    \"details\": [\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.Help\",\n        \"links\": [\n          {\n            \"description\": \"Learn more about Gemini API quotas\",\n            \"url\": \"https://aistudio.google.com/docs/rate-limits\"\n          }\n        ]\n      },\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.QuotaFailure\",\n        \"violations\": [\n          {\n            \"description\": \"Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\",\n            \"quotaMetric\": \"generativelanguage.googleapis.com/generate_content_free_tier_requests\",\n            \"quotaId\": \"GenerateRequestsPerDayPerProjectPerModel-FreeTier\",\n            \"quotaDimensions\": {\n              \"model\": \"gemini-3.8-flash\",\n              \"location\": \"global\"\n            },\n            \"quotaValue\": \"20\"\n          }\n        ]\n      },\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.RetryInfo\",\n        \"retryDelay\": \"35573s\"\n      }\n    ]\n  }\n}\n\n    at fetchGemini (file:///~/AppData/Local/Jarvis/sidecar/sidekick.mjs:107302:13)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async runStream5 (file:///~/AppData/Local/Jarvis/sidecar/sidekick.mjs:107342:35)\n    at async _StreamResult._nextWithAbort (file:///~/AppData/Local/Jarvis/s"}
+2026-12-03T22:08:04.031Z panel_open {}
+2026-12-03T22:08:24.305Z gemini_account {"ok":true,"model":"gemini-3.8-flash-lite-tts"}
+2026-12-03T22:09:16.615Z panel_closed {"why":"blur","ms":72584}
+2026-12-03T22:09:31.798Z panel_open {}
+2026-12-03T22:09:50.026Z panel_closed {"why":"blur","ms":18228}
+2026-12-03T22:09:54.137Z panel_open {}
+2026-12-03T22:10:04.381Z panel_closed {"why":"blur","ms":10244}
+2026-12-03T22:10:17.124Z panel_open {}
+2026-12-03T22:10:24.277Z panel_closed {"why":"blur","ms":7153}
+2026-12-03T22:10:26.703Z panel_open {}
+2026-12-03T22:10:30.322Z panel_closed {"why":"blur","ms":3619}
+2026-12-03T22:15:40.278Z panel_open {}
+2026-12-03T22:16:01.664Z panel_closed {"why":"blur","ms":21386}
+2026-12-03T22:16:51.472Z panel_open {}
+2026-12-03T22:17:46.570Z panel_closed {"why":"blur","ms":55098}
+2026-12-03T22:18:06.021Z panel_open {}
+2026-12-03T22:18:10.268Z panel_closed {"why":"blur","ms":4247}
+2026-12-03T22:19:06.422Z panel_open {}
+2026-12-03T22:19:53.172Z request {"turn":9,"model":"gemini-3.8-flash","chars":22,"image":false,"session":"20261203-191944-2bfe62"}
+2026-12-03T22:19:53.174Z live {"memory":"4c46eef4","chars":1114}
+2026-12-03T22:20:01.654Z problem {"code":"E23","area":"reply","known":true,"raw":"ProviderError: Gemini API error (429): {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.8-flash, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 9h40m1.998496891s.\",\n    \"status\": \"RESOURCE_EXHAUSTED\",\n    \"details\": [\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.Help\",\n        \"links\": [\n          {\n            \"description\": \"Learn more about Gemini API quotas\",\n            \"url\": \"https://aistudio.google.com/docs/rate-limits\"\n          }\n        ]\n      },\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.QuotaFailure\",\n        \"violations\": [\n          {\n            \"description\": \"Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\",\n            \"quotaMetric\": \"generativelanguage.googleapis.com/generate_content_free_tier_requests\",\n            \"quotaId\": \"GenerateRequestsPerDayPerProjectPerModel-FreeTier\",\n            \"quotaDimensions\": {\n              \"location\": \"global\",\n              \"model\": \"gemini-3.8-flash\"\n            },\n            \"quotaValue\": \"20\"\n          }\n        ]\n      },\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.RetryInfo\",\n        \"retryDelay\": \"34801s\"\n      }\n    ]\n  }\n}\n\n    at fetchGemini (file:///~/AppData/Local/Jarvis/sidecar/sidekick.mjs:107302:13)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async runStream5 (file:///~/AppData/Local/Jarvis/sidecar/sidekick.mjs:107342:35)\n    at async _StreamResult._nextWithAbort (file:///~/AppData/Local/Jarvis/si"}
+2026-12-03T22:20:01.654Z error prompt failed ProviderError: Gemini API error (429): {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.8-flash, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\nPlease retry in 9h40m1.998496891s.",
+    "status": "RESOURCE_EXHAUSTED",
+    "details": [
+      {
+        "@type": "type.googleapis.com/google.rpc.Help",
+        "links": [
+          {
+            "description": "Learn more about Gemini API quotas",
+            "url": "https://aistudio.google.com/docs/rate-limits"
+          }
+        ]
+      },
+      {
+        "@type": "type.googleapis.com/google.rpc.QuotaFailure",
+        "violations": [
+          {
+            "description": "Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.",
+            "quotaMetric": "generativelanguage.googleapis.com/generate_content_free_tier_requests",
+            "quotaId": "GenerateRequestsPerDayPerProjectPerModel-FreeTier",
+            "quotaDimensions": {
+              "location": "global",
+              "model": "gemini-3.8-flash"
+            },
+            "quotaValue": "20"
+          }
+        ]
+      },
+      {
+        "@type": "type.googleapis.com/google.rpc.RetryInfo",
+        "retryDelay": "34801s"
+      }
+    ]
+  }
+}
+
+    at fetchGemini (file:///C:/Users/gelso/AppData/Local/Jarvis/sidecar/sidekick.mjs:107302:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async runStream5 (file:///C:/Users/gelso/AppData/Local/Jarvis/sidecar/sidekick.mjs:107342:35)
+    at async _StreamResult._nextWith
+2026-12-03T22:20:04.101Z memory_failed {"why":"new","session":"20261203-190237-7ba9e1","ms":19279,"error":"Gemini API error (429): {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-"}
+2026-12-03T22:20:10.626Z panel_closed {"why":"blur","ms":64204}
+2026-12-03T22:20:26.749Z panel_open {}
+2026-12-03T22:20:28.431Z memory_failed {"why":"new","session":"20261203-191944-2bfe62","ms":190,"error":"Gemini API error (429): {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-"}
+2026-12-03T22:20:37.003Z request {"turn":10,"model":"gemini-3.8-flash","chars":22,"image":false,"session":"20261203-192028-008303"}
+2026-12-03T22:20:37.005Z live {"memory":"4c46eef4","chars":1114}
+2026-12-03T22:20:37.481Z problem {"code":"E23","area":"reply","known":true,"raw":"ProviderError: Gemini API error (429): {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 5, model: gemini-3.8-flash, description: Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 26.170426487s.\",\n    \"status\": \"RESOURCE_EXHAUSTED\",\n    \"details\": [\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.Help\",\n        \"links\": [\n          {\n            \"description\": \"Learn more about Gemini API quotas\",\n            \"url\": \"https://aistudio.google.com/docs/rate-limits\"\n          }\n        ]\n      },\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.QuotaFailure\",\n        \"violations\": [\n          {\n            \"description\": \"Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\",\n            \"quotaMetric\": \"generativelanguage.googleapis.com/generate_content_free_tier_requests\",\n            \"quotaId\": \"GenerateRequestsPerMinutePerProjectPerModel-FreeTier\",\n            \"quotaDimensions\": {\n              \"location\": \"global\",\n              \"model\": \"gemini-3.8-flash\"\n            },\n            \"quotaValue\": \"5\"\n          }\n        ]\n      },\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.RetryInfo\",\n        \"retryDelay\": \"26s\"\n      }\n    ]\n  }\n}\n\n    at fetchGemini (file:///~/AppData/Local/Jarvis/sidecar/sidekick.mjs:107302:13)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async runStream5 (file:///~/AppData/Local/Jarvis/sidecar/sidekick.mjs:107342:35)\n    at async _StreamResult._nextWithAbort (file:///~/AppData/Local/Jarvis/si"}
+2026-12-03T22:20:37.481Z error prompt failed ProviderError: Gemini API error (429): {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 5, model: gemini-3.8-flash, description: Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\nPlease retry in 26.170426487s.",
+    "status": "RESOURCE_EXHAUSTED",
+    "details": [
+      {
+        "@type": "type.googleapis.com/google.rpc.Help",
+        "links": [
+          {
+            "description": "Learn more about Gemini API quotas",
+            "url": "https://aistudio.google.com/docs/rate-limits"
+          }
+        ]
+      },
+      {
+        "@type": "type.googleapis.com/google.rpc.QuotaFailure",
+        "violations": [
+          {
+            "description": "Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.",
+            "quotaMetric": "generativelanguage.googleapis.com/generate_content_free_tier_requests",
+            "quotaId": "GenerateRequestsPerMinutePerProjectPerModel-FreeTier",
+            "quotaDimensions": {
+              "location": "global",
+              "model": "gemini-3.8-flash"
+            },
+            "quotaValue": "5"
+          }
+        ]
+      },
+      {
+        "@type": "type.googleapis.com/google.rpc.RetryInfo",
+        "retryDelay": "26s"
+      }
+    ]
+  }
+}
+
+    at fetchGemini (file:///C:/Users/gelso/AppData/Local/Jarvis/sidecar/sidekick.mjs:107302:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async runStream5 (file:///C:/Users/gelso/AppData/Local/Jarvis/sidecar/sidekick.mjs:107342:35)
+    at async _StreamResult._nextWith
+2026-12-03T22:20:52.731Z panel_closed {"why":"blur","ms":25982}
+2026-12-03T22:22:14.223Z panel_open {}
+2026-12-03T22:22:36.962Z panel_closed {"why":"panel","ms":22739}
+2026-12-03T22:22:40.955Z panel_open {}
+2026-12-03T22:22:45.746Z panel_closed {"why":"panel","ms":4791}
+2026-12-03T22:22:49.444Z panel_open {}
+2026-12-03T22:23:20.996Z panel_closed {"why":"panel","ms":31552}
+2026-12-03T22:23:31.102Z request {"turn":11,"model":"gemini-3.8-flash","chars":29,"image":false,"session":"20261203-192215-f4736d"}
+2026-12-03T22:23:31.103Z live {"memory":"4c46eef4","chars":1114}
+2026-12-03T22:23:42.589Z problem {"code":"E23","area":"reply","known":true,"raw":"ProviderError: Gemini API error (429): {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.8-flash, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 9h36m21.090232627s.\",\n    \"status\": \"RESOURCE_EXHAUSTED\",\n    \"details\": [\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.Help\",\n        \"links\": [\n          {\n            \"description\": \"Learn more about Gemini API quotas\",\n            \"url\": \"https://aistudio.google.com/docs/rate-limits\"\n          }\n        ]\n      },\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.QuotaFailure\",\n        \"violations\": [\n          {\n            \"description\": \"Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\",\n            \"quotaMetric\": \"generativelanguage.googleapis.com/generate_content_free_tier_requests\",\n            \"quotaId\": \"GenerateRequestsPerDayPerProjectPerModel-FreeTier\",\n            \"quotaDimensions\": {\n              \"model\": \"gemini-3.8-flash\",\n              \"location\": \"global\"\n            },\n            \"quotaValue\": \"20\"\n          }\n        ]\n      },\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.RetryInfo\",\n        \"retryDelay\": \"34581s\"\n      }\n    ]\n  }\n}\n\n    at fetchGemini (file:///~/AppData/Local/Jarvis/sidecar/sidekick.mjs:107302:13)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async runStream5 (file:///~/AppData/Local/Jarvis/sidecar/sidekick.mjs:107342:35)\n    at async _StreamResult._nextWithAbort (file:///~/AppData/Local/Jarvis/s"}
+2026-12-03T22:23:42.590Z error prompt failed ProviderError: Gemini API error (429): {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.8-flash, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\nPlease retry in 9h36m21.090232627s.",
+    "status": "RESOURCE_EXHAUSTED",
+    "details": [
+      {
+        "@type": "type.googleapis.com/google.rpc.Help",
+        "links": [
+          {
+            "description": "Learn more about Gemini API quotas",
+            "url": "https://aistudio.google.com/docs/rate-limits"
+          }
+        ]
+      },
+      {
+        "@type": "type.googleapis.com/google.rpc.QuotaFailure",
+        "violations": [
+          {
+            "description": "Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.",
+            "quotaMetric": "generativelanguage.googleapis.com/generate_content_free_tier_requests",
+            "quotaId": "GenerateRequestsPerDayPerProjectPerModel-FreeTier",
+            "quotaDimensions": {
+              "model": "gemini-3.8-flash",
+              "location": "global"
+            },
+            "quotaValue": "20"
+          }
+        ]
+      },
+      {
+        "@type": "type.googleapis.com/google.rpc.RetryInfo",
+        "retryDelay": "34581s"
+      }
+    ]
+  }
+}
+
+    at fetchGemini (file:///C:/Users/gelso/AppData/Local/Jarvis/sidecar/sidekick.mjs:107302:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async runStream5 (file:///C:/Users/gelso/AppData/Local/Jarvis/sidecar/sidekick.mjs:107342:35)
+    at async _StreamResult._nextWit
+2026-12-03T22:24:01.316Z panel_open {}
+2026-12-03T22:24:04.690Z memory_failed {"why":"new","session":"20261203-192028-008303","ms":108896,"error":"Gemini API error (429): {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-"}
+2026-12-03T22:24:04.891Z memory_failed {"why":"new","session":"20261203-192215-f4736d","ms":201,"error":"Gemini API error (429): {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-"}
+2026-12-03T22:24:07.502Z panel_closed {"why":"blur","ms":6186}
+2026-12-03T22:24:09.895Z panel_open {}
+2026-12-03T22:24:27.530Z live {"memory":"4c46eef4","chars":1114}
+2026-12-03T22:24:27.529Z request {"turn":12,"model":"gemini-3.8-flash","chars":13,"image":false,"session":"20261203-192403-581ee2"}
+2026-12-03T22:24:27.973Z problem {"code":"E23","area":"reply","known":true,"raw":"ProviderError: Gemini API error (429): {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.8-flash, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 9h35m35.676194765s.\",\n    \"status\": \"RESOURCE_EXHAUSTED\",\n    \"details\": [\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.Help\",\n        \"links\": [\n          {\n            \"description\": \"Learn more about Gemini API quotas\",\n            \"url\": \"https://aistudio.google.com/docs/rate-limits\"\n          }\n        ]\n      },\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.QuotaFailure\",\n        \"violations\": [\n          {\n            \"description\": \"Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\",\n            \"quotaMetric\": \"generativelanguage.googleapis.com/generate_content_free_tier_requests\",\n            \"quotaId\": \"GenerateRequestsPerDayPerProjectPerModel-FreeTier\",\n            \"quotaDimensions\": {\n              \"location\": \"global\",\n              \"model\": \"gemini-3.8-flash\"\n            },\n            \"quotaValue\": \"20\"\n          }\n        ]\n      },\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.RetryInfo\",\n        \"retryDelay\": \"34535s\"\n      }\n    ]\n  }\n}\n\n    at fetchGemini (file:///~/AppData/Local/Jarvis/sidecar/sidekick.mjs:107302:13)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async runStream5 (file:///~/AppData/Local/Jarvis/sidecar/sidekick.mjs:107342:35)\n    at async _StreamResult._nextWithAbort (file:///~/AppData/Local/Jarvis/s"}
+2026-12-03T22:24:27.973Z error prompt failed ProviderError: Gemini API error (429): {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.8-flash, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\nPlease retry in 9h35m35.676194765s.",
+    "status": "RESOURCE_EXHAUSTED",
+    "details": [
+      {
+        "@type": "type.googleapis.com/google.rpc.Help",
+        "links": [
+          {
+            "description": "Learn more about Gemini API quotas",
+            "url": "https://aistudio.google.com/docs/rate-limits"
+          }
+        ]
+      },
+      {
+        "@type": "type.googleapis.com/google.rpc.QuotaFailure",
+        "violations": [
+          {
+            "description": "Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.",
+            "quotaMetric": "generativelanguage.googleapis.com/generate_content_free_tier_requests",
+            "quotaId": "GenerateRequestsPerDayPerProjectPerModel-FreeTier",
+            "quotaDimensions": {
+              "location": "global",
+              "model": "gemini-3.8-flash"
+            },
+            "quotaValue": "20"
+          }
+        ]
+      },
+      {
+        "@type": "type.googleapis.com/google.rpc.RetryInfo",
+        "retryDelay": "34535s"
+      }
+    ]
+  }
+}
+
+    at fetchGemini (file:///C:/Users/gelso/AppData/Local/Jarvis/sidecar/sidekick.mjs:107302:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async runStream5 (file:///C:/Users/gelso/AppData/Local/Jarvis/sidecar/sidekick.mjs:107342:35)
+    at async _StreamResult._nextWit
+2026-12-03T22:24:30.415Z panel_closed {"why":"blur","ms":20520}
+2026-12-03T22:24:52.797Z panel_open {}
+2026-12-03T22:24:54.763Z memory_failed {"why":"new","session":"20261203-192403-581ee2","ms":187,"error":"Gemini API error (429): {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-"}
+2026-12-03T22:25:04.730Z request {"turn":13,"model":"gemini-3.8-flash","chars":29,"image":false,"session":"20261203-192454-8a5935"}
+2026-12-03T22:25:04.731Z live {"memory":"4c46eef4","chars":1114}
+2026-12-03T22:25:05.174Z error prompt failed ProviderError: Gemini API error (429): {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.8-flash, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\nPlease retry in 9h34m58.473848238s.",
+    "status": "RESOURCE_EXHAUSTED",
+    "details": [
+      {
+        "@type": "type.googleapis.com/google.rpc.Help",
+        "links": [
+          {
+            "description": "Learn more about Gemini API quotas",
+            "url": "https://aistudio.google.com/docs/rate-limits"
+          }
+        ]
+      },
+      {
+        "@type": "type.googleapis.com/google.rpc.QuotaFailure",
+        "violations": [
+          {
+            "description": "Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.",
+            "quotaMetric": "generativelanguage.googleapis.com/generate_content_free_tier_requests",
+            "quotaId": "GenerateRequestsPerDayPerProjectPerModel-FreeTier",
+            "quotaDimensions": {
+              "location": "global",
+              "model": "gemini-3.8-flash"
+            },
+            "quotaValue": "20"
+          }
+        ]
+      },
+      {
+        "@type": "type.googleapis.com/google.rpc.RetryInfo",
+        "retryDelay": "34498s"
+      }
+    ]
+  }
+}
+
+    at fetchGemini (file:///C:/Users/gelso/AppData/Local/Jarvis/sidecar/sidekick.mjs:107302:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async runStream5 (file:///C:/Users/gelso/AppData/Local/Jarvis/sidecar/sidekick.mjs:107342:35)
+    at async _StreamResult._nextWit
+2026-12-03T22:25:05.174Z problem {"code":"E23","area":"reply","known":true,"raw":"ProviderError: Gemini API error (429): {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.8-flash, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 9h34m58.473848238s.\",\n    \"status\": \"RESOURCE_EXHAUSTED\",\n    \"details\": [\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.Help\",\n        \"links\": [\n          {\n            \"description\": \"Learn more about Gemini API quotas\",\n            \"url\": \"https://aistudio.google.com/docs/rate-limits\"\n          }\n        ]\n      },\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.QuotaFailure\",\n        \"violations\": [\n          {\n            \"description\": \"Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\",\n            \"quotaMetric\": \"generativelanguage.googleapis.com/generate_content_free_tier_requests\",\n            \"quotaId\": \"GenerateRequestsPerDayPerProjectPerModel-FreeTier\",\n            \"quotaDimensions\": {\n              \"location\": \"global\",\n              \"model\": \"gemini-3.8-flash\"\n            },\n            \"quotaValue\": \"20\"\n          }\n        ]\n      },\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.RetryInfo\",\n        \"retryDelay\": \"34498s\"\n      }\n    ]\n  }\n}\n\n    at fetchGemini (file:///~/AppData/Local/Jarvis/sidecar/sidekick.mjs:107302:13)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async runStream5 (file:///~/AppData/Local/Jarvis/sidecar/sidekick.mjs:107342:35)\n    at async _StreamResult._nextWithAbort (file:///~/AppData/Local/Jarvis/s"}
+2026-12-03T22:25:08.689Z panel_closed {"why":"blur","ms":15892}

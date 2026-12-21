@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "20261203-190237-7ba9e1",
+  "startedAt": 1796335357217,
+  "lastActiveAt": 1796335630260,
+  "provider": "gemini",
+  "model": "gemini-3.8-flash",
+  "messages": [
+    {
+      "role": "user",
+      "content": "[qui., 3 de dez. de 2026, 19:05:47 America/Sao_Paulo] Olá. Consegue me responder?"
+    },
+    {
+      "role": "user",
+      "content": "[qui., 3 de dez. de 2026, 19:06:20 America/Sao_Paulo] Olá, Javes. Consegue me responder?"
+    },
+    {
+      "role": "user",
+      "content": "[qui., 3 de dez. de 2026, 19:06:31 America/Sao_Paulo] I"
+    },
+    {
+      "role": "user",
+      "content": "[qui., 3 de dez. de 2026, 19:06:38 America/Sao_Paulo] How are you?"
+    },
+    {
+      "role": "user",
+      "content": "[qui., 3 de dez. de 2026, 19:06:48 America/Sao_Paulo] Listen to me."
+    },
+    {
+      "role": "user",
+      "content": "[qui., 3 de dez. de 2026, 19:07:01 America/Sao_Paulo] What confusing"
+    },
+    {
+      "role": "user",
+      "content": "[qui., 3 de dez. de 2026, 19:07:09 America/Sao_Paulo] Stop."
+    }
+  ]
+}

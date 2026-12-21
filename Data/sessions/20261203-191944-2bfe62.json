@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "id": "20261203-191944-2bfe62",
+  "startedAt": 1796336384822,
+  "lastActiveAt": 1796336401654,
+  "provider": "gemini",
+  "model": "gemini-3.8-flash",
+  "messages": [
+    {
+      "role": "user",
+      "content": "[qui., 3 de dez. de 2026, 19:19:53 America/Sao_Paulo] Responda em português."
+    }
+  ]
+}
