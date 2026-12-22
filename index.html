@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HERMES // JARVIS HUD</title>
+<style>
+/* CSS Embedido Completo (estilo Navy + main) */
+body { margin: 0; padding: 0; background: #0a0f1a; color: #fff; font-family: sans-serif; }
+.hud-body { display: grid; grid-template-columns: 280px 1fr; height: 100vh; }
+.sidebar { background: #111827; padding: 20px; }
+.main-content { display: grid; grid-template-columns: repeat(2, 1fr); padding: 20px; gap: 20px; }
+.quad { background: #1e293b; padding: 20px; border-radius: 12px; }
+.whatsapp-fab { position: fixed; bottom: 20px; right: 20px; background: #25d366; color: white; padding: 15px; border-radius: 50px; text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="hud-body">
+    <aside class="sidebar"><h1>HERMES // JARVIS</h1></aside>
+    <main class="main-content">
+        <section class="quad"><h2>Telemetry</h2><p>System Online</p></section>
+        <section class="quad"><h2>Reactor</h2><p>Core Stable</p></section>
+    </main>
+</div>
+<a href="https://wa.me/5513997630654" class="whatsapp-fab">WhatsApp</a>
+<script>
+console.log("HUD Loaded - Single File Mode");
+</script>
+</body>
+</html>
