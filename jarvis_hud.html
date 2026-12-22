@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HERMES // JARVIS HUD</title>
+<style>
+:root{--bg:#030814;--panel:rgba(8,18,34,.88);--cyan:#42e8ff;--cyan2:#00aeca;--gold:#f6d66b;--text:#e7f4ff;--muted:#7890a8;--line:rgba(66,232,255,.22);--green:#4dffb5;--red:#ff647c}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:radial-gradient(ellipse at 34% 45%,#10283a 0,#071323 37%,#020611 78%);color:var(--text);font-family:Segoe UI,Arial,sans-serif}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.15;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(80,210,255,.12) 4px,transparent 5px);mix-blend-mode:screen}
+.top{height:70px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;padding:0 26px;position:relative;z-index:2;background:rgba(2,8,18,.72)}
+.brand{font-size:11px;letter-spacing:3px;color:var(--cyan);font-weight:700}.brand small{color:var(--muted);font-weight:400;letter-spacing:1px}
+.heading{text-align:center}.heading strong{font-size:20px;letter-spacing:9px;text-shadow:0 0 16px var(--cyan)}.heading small{display:block;color:var(--muted);font-size:8px;letter-spacing:3px;margin-top:3px}
+.timebox{text-align:right;font-family:Consolas,monospace;color:var(--cyan);font-size:19px;letter-spacing:2px}.timebox small{display:block;color:var(--muted);font-size:9px;letter-spacing:2px}
+.layout{height:calc(100% - 116px);padding:14px 18px 10px;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(330px,.9fr);gap:14px;min-height:0}
+.left{display:flex;flex-direction:column;min-height:0;gap:12px}.core{flex:1;min-height:360px;position:relative;border:1px solid var(--line);border-radius:16px;background:radial-gradient(ellipse at center,rgba(20,70,88,.28),rgba(4,13,26,.8) 65%);display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:inset 0 0 60px rgba(0,210,255,.06)}
+.core:before,.core:after{content:"";position:absolute;width:min(55vw,570px);height:min(55vw,570px);border:1px solid rgba(66,232,255,.18);border-radius:50%;animation:orbit 38s linear infinite}.core:after{width:min(43vw,450px);height:min(43vw,450px);border-style:dashed;animation-direction:reverse;animation-duration:28s}
+.orbit{position:absolute;border:1px solid rgba(66,232,255,.4);border-radius:50%;width:min(35vw,360px);height:min(35vw,360px);animation:orbit 20s linear infinite}.orbit.o2{width:min(28vw,290px);height:min(28vw,290px);border-color:rgba(246,214,107,.6);border-style:dashed;animation-duration:15s;animation-direction:reverse}.orbit.o3{width:min(20vw,210px);height:min(20vw,210px);border-left-color:transparent;border-right-color:transparent;animation-duration:12s}
+.reactor{width:150px;height:150px;border-radius:50%;position:relative;background:radial-gradient(circle,rgba(160,250,255,.95) 0,rgba(0,207,255,.28) 14%,rgba(0,145,190,.09) 48%,transparent 72%);box-shadow:0 0 35px rgba(0,220,255,.42),0 0 100px rgba(0,220,255,.16);animation:pulse 3s ease-in-out infinite}
+.reactor:before{content:"";position:absolute;inset:22px;border:1px dotted rgba(173,250,255,.8);border-radius:50%;animation:orbit 9s linear infinite}.reactor:after{content:"";position:absolute;inset:42px;border:1px solid rgba(246,214,107,.8);border-radius:50%;border-left-color:transparent;animation:orbit 5s linear infinite reverse}
+.coretitle{position:absolute;text-align:center;font-size:25px;font-weight:800;letter-spacing:8px;text-shadow:0 0 18px var(--cyan);z-index:2}.coretitle small{display:block;font-size:9px;letter-spacing:5px;color:var(--cyan);margin-top:9px;font-weight:500}
+.corestatus{position:absolute;bottom:24px;font:10px Consolas,monospace;letter-spacing:3px;color:var(--green)}.corestatus:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 12px currentColor;margin-right:9px}
+.quick{display:flex;gap:8px;flex-wrap:wrap}.quick button,.toolbtn{border:1px solid var(--line);background:rgba(9,25,42,.78);color:#a9d9e9;padding:8px 12px;border-radius:8px;font-size:10px;letter-spacing:1px;cursor:pointer}.quick button:hover,.toolbtn:hover{border-color:var(--cyan);color:white}
+.right{display:flex;flex-direction:column;gap:12px;min-height:0}.panel{border:1px solid var(--line);border-radius:13px;background:var(--panel);padding:14px;backdrop-filter:blur(12px);box-shadow:0 8px 30px rgba(0,0,0,.15)}.panel h3{font-size:10px;letter-spacing:3px;color:var(--cyan);font-weight:600;margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.connection{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted)}.pill{border:1px solid var(--line);border-radius:20px;padding:4px 9px;color:var(--gold);font-size:9px;letter-spacing:1px}.pill.on{color:var(--green);border-color:rgba(77,255,181,.4)}.pill.off{color:var(--red);border-color:rgba(255,100,124,.4)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:12px}.stat{background:rgba(31,58,80,.35);border:1px solid rgba(66,232,255,.12);border-radius:8px;padding:9px 5px;text-align:center}.stat b{display:block;font:17px Consolas,monospace;color:#d9f7ff}.stat small{font-size:8px;letter-spacing:2px;color:var(--muted)}
+.activity{flex:1;min-height:150px;display:flex;flex-direction:column;overflow:hidden}.feed{overflow:auto;flex:1;font:11px/1.5 Consolas,monospace;padding-right:5px}.entry{margin:0 0 12px;padding-left:9px;border-left:2px solid var(--cyan)}.entry .who{font-size:9px;letter-spacing:2px;color:var(--gold);display:block;margin-bottom:3px}.entry .msg{white-space:pre-wrap;overflow-wrap:anywhere;color:#c3d7e6;font-family:Segoe UI,Arial,sans-serif;font-size:12px}.entry.sys{border-color:var(--gold)}.entry.hermes{border-color:var(--green)}.entry.hermes .who{color:var(--green)}
+.composer{height:60px;border:1px solid var(--line);border-radius:30px;background:rgba(7,19,34,.94);display:flex;align-items:center;gap:8px;padding:7px 10px 7px 18px}.composer input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:white;font-size:13px}.composer input::placeholder{color:#607b94}.circle{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:#0d263c;color:var(--cyan);font-size:16px;cursor:pointer}.circle.send{background:rgba(0,180,220,.22)}.circle:disabled{opacity:.35;cursor:not-allowed}
+.footer{height:46px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;padding:0 22px;color:var(--muted);font:9px Consolas,monospace;letter-spacing:2px}.footleft{color:var(--green)}
+.modalback{display:none;position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.7);align-items:center;justify-content:center;padding:20px}.modalback.show{display:flex}.modal{width:min(520px,100%);border:1px solid var(--line);border-radius:14px;background:#081526;padding:22px;box-shadow:0 0 45px rgba(0,210,255,.12)}.modal h2{font-size:14px;letter-spacing:3px;color:var(--cyan);margin:0 0 16px}.modal label{display:block;color:var(--muted);font-size:10px;letter-spacing:1px;margin:12px 0 5px}.modal input{width:100%;background:#06101e;border:1px solid var(--line);border-radius:7px;padding:11px;color:white;outline:none}.modal p{font-size:11px;color:#9bb0c2;line-height:1.6}.modalactions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+@keyframes orbit{to{transform:rotate(360deg)}}@keyframes pulse{0%,100%{transform:scale(.94);opacity:.72}50%{transform:scale(1.06);opacity:1}}
+/* Reator sincronizado com os estados reais de áudio e processamento */
+.core{transition:box-shadow .35s ease,border-color .35s ease}
+.reactor{transition:filter .3s ease,box-shadow .3s ease}
+.core.voice-listening{border-color:rgba(77,255,181,.72);box-shadow:inset 0 0 85px rgba(0,255,180,.13),0 0 24px rgba(77,255,181,.12)}
+.core.voice-listening .reactor{animation:listenPulse .72s ease-in-out infinite;filter:hue-rotate(42deg) brightness(1.45);box-shadow:0 0 55px rgba(77,255,181,.75),0 0 130px rgba(77,255,181,.3)}
+.core.voice-listening .orbit{animation-duration:5s;border-color:rgba(77,255,181,.8)}
+.core.voice-listening .orbit.o2{animation-duration:3.5s}
+.core.voice-listening .orbit.o3{animation-duration:2.8s}
+.core.voice-listening:after{content:"";position:absolute;width:190px;height:190px;border:1px solid rgba(77,255,181,.65);border-radius:50%;animation:voiceWave 1.4s ease-out infinite;pointer-events:none}
+.core.voice-processing{border-color:rgba(246,214,107,.7);box-shadow:inset 0 0 90px rgba(246,214,107,.12)}
+.core.voice-processing .reactor{animation:processPulse .48s ease-in-out infinite;filter:brightness(1.35) saturate(1.3);box-shadow:0 0 65px rgba(246,214,107,.65),0 0 140px rgba(0,220,255,.3)}
+.core.voice-processing .orbit{animation-duration:3.2s}
+.core.voice-processing .orbit.o2{animation-duration:2.4s}
+.core.voice-speaking{border-color:rgba(66,232,255,.8);box-shadow:inset 0 0 95px rgba(0,210,255,.17)}
+.core.voice-speaking .reactor{animation:speakPulse .38s ease-in-out infinite;filter:brightness(1.5);box-shadow:0 0 60px rgba(66,232,255,.8),0 0 150px rgba(0,255,180,.35)}
+.core.voice-speaking .orbit{animation-duration:7s}
+.core.voice-speaking .orbit.o2{animation-duration:4.5s}
+@keyframes listenPulse{0%,100%{transform:scale(.92);opacity:.8}50%{transform:scale(1.18);opacity:1}}
+@keyframes processPulse{0%,100%{transform:scale(.88);opacity:.75}50%{transform:scale(1.22);opacity:1}}
+@keyframes speakPulse{0%,100%{transform:scale(.94);opacity:.82}50%{transform:scale(1.14);opacity:1}}
+@keyframes voiceWave{0%{transform:scale(.72);opacity:.8}100%{transform:scale(1.9);opacity:0}}
+@media(prefers-reduced-motion:reduce){.core.voice-listening .reactor,.core.voice-processing .reactor,.core.voice-speaking .reactor,.core.voice-listening .orbit,.core.voice-processing .orbit,.core.voice-speaking .orbit,.core.voice-listening:after{animation-duration:3s}}
+@media(max-width:850px){html,body{overflow:auto}.top{grid-template-columns:1fr 1fr;height:62px;padding:0 12px}.heading{display:none}.timebox{font-size:15px}.layout{height:auto;min-height:calc(100% - 108px);grid-template-columns:1fr;padding:10px}.core{min-height:330px}.right{min-height:430px}.footer{font-size:8px;padding:0 10px}.core:before{width:310px;height:310px}.core:after{width:260px;height:260px}.orbit{width:220px;height:220px}.orbit.o2{width:180px;height:180px}.orbit.o3{width:130px;height:130px}}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="brand">HERMES SYSTEMS <small>// LOCAL HUD 1.0</small></div>
+ <div class="heading"><strong>H . E . R . M . E . S</strong><small>PERSONAL AI COMMAND INTERFACE</small></div>
+ <div class="timebox"><span id="clock">00:00:00</span><small id="date">--</small></div>
+</header>
+<main class="layout">
+ <section class="left">
+  <div class="core">
+   <div class="orbit"></div><div class="orbit o2"></div><div class="orbit o3"></div><div class="reactor"></div>
+   <div class="coretitle">H.E.R.M.E.S<small id="coreMode">STANDBY</small></div>
+   <div class="corestatus" id="coreStatus">AGUARDANDO CONEXÃO</div>
+  </div>
+  <div class="quick">
+   <button onclick="quickPrompt('Faça um resumo do que você pode fazer e das ferramentas disponíveis nesta sessão.')">▸ CAPACIDADES</button>
+   <button onclick="quickPrompt('Mostre um diagnóstico do ambiente e das ferramentas disponíveis.')">▸ DIAGNÓSTICO</button>
+   <button onclick="newConversation()">▸ NOVA CONVERSA</button>
+   <button onclick="openSettings()">⚙ CONFIGURAÇÃO</button>
+  </div>
+  <div class="composer">
+   <input id="prompt" type="text" placeholder="Digite um comando para o Hermes..." autocomplete="off">
+   <button class="circle" id="micBtn" title="Ditado por voz" onclick="toggleVoice()">🎙</button>
+   <button class="circle send" id="sendBtn" title="Enviar" onclick="sendMessage()">➤</button>
+   <button class="circle" id="stopBtn" title="Interromper geração" onclick="stopMessage()" disabled>■</button>
+  </div>
+ </section>
+ <aside class="right">
+  <section class="panel">
+   <h3>CONEXÃO / API</h3>
+   <div class="connection"><span>HERMES GATEWAY</span><span class="pill off" id="connPill">DESCONECTADO</span></div>
+   <div class="stats">
+    <div class="stat"><b id="apiLatency">--</b><small>LATÊNCIA</small></div>
+    <div class="stat"><b id="modelName">--</b><small>MODELO API</small></div>
+    <div class="stat"><b id="sessionState">LOCAL</b><small>SESSÃO</small></div>
+   </div>
+   <div style="display:flex;gap:8px;margin-top:12px"><button class="toolbtn" onclick="testConnection()">TESTAR CONEXÃO</button><button class="toolbtn" onclick="openSettings()">AJUSTES</button></div>
+  </section>
+  <section class="panel activity">
+   <h3>REGISTRO DE ATIVIDADES <span style="float:right;color:var(--green)">● LIVE</span></h3>
+   <div class="feed" id="feed">
+    <div class="entry sys"><span class="who">SISTEMA // HUD</span><div class="msg">Interface iniciada. Configure a API local do Hermes para começar.</div></div>
+    <div class="entry"><span class="who">INFORMAÇÃO</span><div class="msg">Os indicadores de hardware não são simulados. CPU/RAM só serão exibidos quando uma integração local de telemetria for adicionada.</div></div>
+   </div>
+  </section>
+  <section class="panel">
+   <h3>CONTROLES DE ÁUDIO</h3>
+   <div class="connection"><span>DITADO DO NAVEGADOR</span><span class="pill" id="voicePill">DISPONIBILIDADE...</span></div>
+   <div class="connection" style="margin-top:10px"><span>LEITURA DE RESPOSTAS</span><button class="toolbtn" id="ttsBtn" onclick="toggleTTS()">VOZ: OFF</button></div>
+  </section>
+ </aside>
+</main>
+<footer class="footer"><span class="footleft" id="footerState">● HUD ONLINE</span><span>LOCALHOST // WINDOWS // <span id="version">HERMES API</span></span></footer>
+
+<div class="modalback" id="settingsModal">
+ <div class="modal">
+  <h2>CONFIGURAÇÃO DO HERMES</h2>
+  <p>Informe o endereço local e a chave API configurada no arquivo <b>%LOCALAPPDATA%\hermes\.env</b>. A chave fica salva somente neste navegador, neste perfil do Windows.</p>
+  <label>ENDEREÇO DA API</label><input id="apiUrl" value="http://127.0.0.1:8642">
+  <label>CHAVE API (API_SERVER_KEY)</label><input id="apiKey" type="password" placeholder="Cole sua chave local">
+  <label>IDENTIFICADOR DO MODELO</label><input id="apiModel" value="hermes-agent">
+  <div class="modalactions"><button class="toolbtn" onclick="closeSettings()">CANCELAR</button><button class="toolbtn" onclick="saveSettings()">SALVAR E TESTAR</button></div>
+ </div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let messages=[], controller=null, recognition=null, tts=false, busy=false;
+const defaults={url:"http://127.0.0.1:8642",model:"hermes-agent"};
+function getCfg(){return {url:(localStorage.getItem("hermesHudUrl")||defaults.url).replace(/\/+$/,""),key:localStorage.getItem("hermesHudKey")||"",model:localStorage.getItem("hermesHudModel")||defaults.model}}
+function clock(){const d=new Date();$("clock").textContent=d.toLocaleTimeString("pt-BR",{hour12:false});$("date").textContent=d.toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"short",year:"numeric"}).toUpperCase()}
+setInterval(clock,1000);clock();
+function log(role,text,kind=""){const el=document.createElement("div");el.className="entry "+kind;const who=document.createElement("span");who.className="who";who.textContent=role;const msg=document.createElement("div");msg.className="msg";msg.textContent=text;el.append(who,msg);$("feed").append(el);$("feed").scrollTop=$("feed").scrollHeight}
+function state(mode,status,color){$("coreMode").textContent=mode;$("coreStatus").textContent=status;$("coreStatus").style.color=color||"var(--green)"}
+function setCoreActivity(activity){
+ const core=document.querySelector(".core");
+ core.classList.remove("voice-listening","voice-processing","voice-speaking");
+ if(activity)core.classList.add("voice-"+activity);
+}
+function pill(text,cls){$("connPill").textContent=text;$("connPill").className="pill "+cls}
+function openSettings(){const c=getCfg();$("apiUrl").value=c.url;$("apiKey").value=c.key;$("apiModel").value=c.model;$("settingsModal").classList.add("show")}
+function closeSettings(){$("settingsModal").classList.remove("show")}
+function saveSettings(){localStorage.setItem("hermesHudUrl",$("apiUrl").value.trim().replace(/\/+$/,""));localStorage.setItem("hermesHudKey",$("apiKey").value.trim());localStorage.setItem("hermesHudModel",$("apiModel").value.trim()||"hermes-agent");closeSettings();testConnection()}
+async function testConnection(){const c=getCfg();if(!c.key){pill("CHAVE AUSENTE","off");state("CONFIGURAR","INSIRA A CHAVE API","var(--gold)");openSettings();return}
+ const start=performance.now();try{const r=await fetch(c.url+"/v1/models",{headers:{Authorization:"Bearer "+c.key}});if(!r.ok)throw new Error("HTTP "+r.status);const data=await r.json();const model=data.data?.[0]?.id||c.model;$("modelName").textContent=model.length>12?model.slice(0,11)+"…":model;$("apiLatency").textContent=Math.round(performance.now()-start)+"ms";pill("CONECTADO","on");$("footerState").textContent="● HERMES API CONECTADA";state("ONLINE","GATEWAY CONECTADO");log("SISTEMA", "Conexão confirmada com "+c.url,"sys");return true}catch(e){pill("DESCONECTADO","off");$("apiLatency").textContent="--";$("modelName").textContent="--";state("OFFLINE","API NÃO RESPONDE","var(--red)");$("footerState").textContent="● AGUARDANDO API";log("ERRO DE CONEXÃO",friendlyError(e),"sys");return false}}
+function friendlyError(e){if(e instanceof TypeError)return "Não foi possível acessar a API. Verifique se o gateway está ativo e se o CORS permite http://localhost:8765. ("+e.message+")";return e.message}
+async function sendMessage(){if(busy)return;const text=$("prompt").value.trim();if(!text)return;const c=getCfg();if(!c.key){openSettings();return}
+ $("prompt").value="";log("VOCÊ",text);messages.push({role:"user",content:text});busy=true;controller=new AbortController();$("sendBtn").disabled=true;$("stopBtn").disabled=false;state("PROCESSANDO","HERMES EXECUTANDO TAREFA","var(--gold)");setCoreActivity("processing");pill("EM ATIVIDADE","on");
+ const responseEl=document.createElement("div");responseEl.className="entry hermes";const who=document.createElement("span");who.className="who";who.textContent="HERMES";const msg=document.createElement("div");msg.className="msg";msg.textContent="";responseEl.append(who,msg);$("feed").append(responseEl);
+ try{
+  const session=localStorage.getItem("hermesHudSession")||("hud-"+crypto.randomUUID());localStorage.setItem("hermesHudSession",session);
+  const res=await fetch(c.url+"/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+c.key,"X-Hermes-Session-Id":session},body:JSON.stringify({model:c.model,messages:messages,stream:true}),signal:controller.signal});
+  if(!res.ok){let body=await res.text();throw new Error("HTTP "+res.status+" — "+body.slice(0,500))}
+  const reader=res.body.getReader(),decoder=new TextDecoder();let buffer="",answer="";
+  while(true){const {value,done}=await reader.read();if(done)break;buffer+=decoder.decode(value,{stream:true});const lines=buffer.split(/?
+/);buffer=lines.pop();for(const line of lines){if(!line.startsWith("data:"))continue;const payload=line.slice(5).trim();if(payload==="[DONE]")continue;try{const obj=JSON.parse(payload);const delta=obj.choices?.[0]?.delta?.content;if(typeof delta==="string"){answer+=delta;msg.textContent=answer;$("feed").scrollTop=$("feed").scrollHeight}const tool=obj.type==="hermes.tool.progress"||obj.event==="hermes.tool.progress";if(tool)log("HERRAMENTA",JSON.stringify(obj).slice(0,260),"sys")}catch(_){}}}
+  if(!answer)answer="O Hermes encerrou a resposta sem conteúdo textual visível. Consulte o terminal/log do gateway para detalhes.";messages.push({role:"assistant",content:answer});if(tts&&answer) speak(answer);state("ONLINE","RESPOSTA CONCLUÍDA");pill("CONECTADO","on");
+ }catch(e){if(e.name==="AbortError"){msg.textContent="Geração interrompida pelo usuário.";log("SISTEMA","Solicitação de interrupção enviada.","sys")}else{msg.textContent="Falha ao consultar o Hermes: "+friendlyError(e);log("ERRO",friendlyError(e),"sys")}state("ONLINE","AGUARDANDO COMANDO")}
+ finally{busy=false;controller=null;setCoreActivity("");$("sendBtn").disabled=false;$("stopBtn").disabled=true;$("feed").scrollTop=$("feed").scrollHeight}
+}
+function stopMessage(){if(controller)controller.abort()}
+function quickPrompt(t){$("prompt").value=t;sendMessage()}
+function newConversation(){messages=[];localStorage.setItem("hermesHudSession","hud-"+crypto.randomUUID());$("feed").innerHTML="";log("SISTEMA","Nova conversa local iniciada. A sessão anterior permanece no histórico do servidor Hermes.","sys");$("sessionState").textContent="NOVA"}
+$("prompt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage()}}},
+function toggleVoice(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){log("ÁUDIO","Este navegador não oferece reconhecimento de voz nesta configuração.","sys");return}
+ if(recognition){recognition.stop();return}
+ recognition=new SR();recognition.lang="pt-BR";recognition.interimResults=false;
+ recognition.onstart=()=>{
+  $("voicePill").textContent="OUVINDO";
+  state("OUVINDO","CAPTANDO COMANDO DE VOZ","var(--green)");
+  setCoreActivity("listening");
+ };
+ recognition.onresult=e=>{
+  $("prompt").value=e.results[0][0].transcript;
+  state("PROCESSANDO","COMANDO DE VOZ IDENTIFICADO","var(--gold)");
+  setCoreActivity("processing");
+  sendMessage();
+ };
+ recognition.onerror=e=>{
+  log("MICROFONE","Falha no reconhecimento: "+e.error,"sys");
+  setCoreActivity("");
+  state("ONLINE","FALHA NO RECONHECIMENTO","var(--red)");
+ };
+ recognition.onend=()=>{
+  $("voicePill").textContent="PRONTO";
+  recognition=null;
+  if(!busy){setCoreActivity("");state("ONLINE","AGUARDANDO COMANDO")}
+ };
+ recognition.start();
+}
+function toggleTTS(){tts=!tts;$("ttsBtn").textContent="VOZ: "+(tts?"ON":"OFF");if(!tts&&speechSynthesis){speechSynthesis.cancel();setCoreActivity("");}log("ÁUDIO","Leitura de respostas "+(tts?"ativada":"desativada"),"sys")}
+function speak(t){
+ if(!("speechSynthesis"in window))return;
+ const u=new SpeechSynthesisUtterance(t);u.lang="pt-BR";
+ u.onstart=()=>{setCoreActivity("speaking");state("FALANDO","HERMES RESPONDENDO POR VOZ","var(--cyan)")};
+ u.onend=u.onerror=()=>{if(!busy){setCoreActivity("");state("ONLINE","RESPOSTA CONCLUÍDA")}};
+ speechSynthesis.speak(u);
+}
+(function init(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;$("voicePill").textContent=SR?"DISPONÍVEL":"NÃO SUPORTADO";if(getCfg().key){testConnection()}else{pill("CONFIGURAR API","off");state("STANDBY","CONFIGURE A API LOCAL","var(--gold)")}})();
+</script>
+</body>
+</html>

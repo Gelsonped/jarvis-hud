@@ -1,0 +1,15 @@
+{
+    "system": {
+        "platform": "Windows",
+        "release": "11",
+        "node": "MeuPC",
+        "timestamp": "2026-12-09T10:24:48.857976"
+    },
+    "disk": {
+        "total_gb": 929.09,
+        "used_gb": 173.99,
+        "free_gb": 755.1,
+        "percent_free": 81.3
+    },
+    "status": "HEALTHY"
+}
