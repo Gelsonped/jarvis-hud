@@ -1,0 +1,72 @@
+{
+  "provider": "gemini",
+  "model": "gemini-3.8-flash",
+  "sound": true,
+  "allowActions": true,
+  "skipAllow": false,
+  "voice": true,
+  "secondBrain": {
+    "root": "C:\\Users\\gelso\\OneDrive\\Desktop\\gelso OS",
+    "raw": "C:\\Users\\gelso\\OneDrive\\Desktop\\gelso OS\\_raw",
+    "context": "C:\\Users\\gelso\\OneDrive\\Desktop\\gelso OS\\_context",
+    "research": "C:\\Users\\gelso\\OneDrive\\Desktop\\gelso OS\\_research",
+    "projects": "C:\\Users\\gelso\\OneDrive\\Desktop\\gelso OS\\projects",
+    "agents": "C:\\Users\\gelso\\OneDrive\\Desktop\\gelso OS\\.agents"
+  },
+  "heavy": {
+    "code": "",
+    "computer": "",
+    "web": "",
+    "draw": "",
+    "agents": ""
+  },
+  "hybrid": false,
+  "subagents": false,
+  "delegate": "ask",
+  "crew": {},
+  "backups": false,
+  "fallbacks": [
+    "",
+    ""
+  ],
+  "efforts": {
+    "default": "off"
+  },
+  "notch": "off",
+  "onboarded": true,
+  "onboardStep": 0,
+  "filesAsked": false,
+  "keys": {
+    "talk": [
+      "control",
+      "option"
+    ],
+    "summon": "Control+Shift+KeyS",
+    "snap": "Control+Shift+KeyA",
+    "list": "Control+Shift+KeyL"
+  },
+  "muteWhileTalking": true,
+  "autoListen": false,
+  "listenEvery": false,
+  "listenSecs": 8,
+  "lite": false,
+  "wakeWord": false,
+  "setupVersion": 2,
+  "size": "default",
+  "look": "jarvis",
+  "introDone": true,
+  "voiceMode": "live",
+  "liveVoice": null,
+  "liveModel": "gemini-3.8-live",
+  "replies": "text",
+  "speechLang": "auto",
+  "tts": "gemini",
+  "studioSpeak": "short",
+  "studioVoices": {},
+  "fishModel": "drama-3",
+  "geminiVoices": {},
+  "geminiModel": "gemini-3.8-flash-lite-tts",
+  "seenVersion": "0.2.12",
+  "openAtLogin": true,
+  "trayShown": true
+}

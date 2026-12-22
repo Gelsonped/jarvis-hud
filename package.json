@@ -1,0 +1,12 @@
+{
+  "name": "hermes-jarvis-hud",
+  "version": "1.0.0",
+  "description": "Interface HUD Jarvis com telemetria em tempo real para o Hermes Agent",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": ["hermes", "jarvis", "hud", "telemetry"],
+  "author": "Gelson Pedroso",
+  "license": "MIT"
+}
