@@ -1,12 +1,239 @@
 <!DOCTYPE html>
-<!-- saved from url=(0022)http://127.0.0.1:3002/ -->
-<html lang="pt-BR"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-  
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HERMES // JARVIS HUD</title>
-  <link rel="icon" href="data:image/svg+xml,&lt;svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22&gt;&lt;text y=%22.9em%22 font-size=%2290%22&gt;%F0%9F%9B%A1%EF%B8%8F&lt;/text&gt;&lt;/svg&gt;">
-  <link rel="stylesheet" href="./HERMES __ JARVIS HUD_files/styles.css">
-  <link rel="stylesheet" id="theme-link" href="./HERMES __ JARVIS HUD_files/navy.css">
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HERMES // JARVIS HUD</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+<style>
+/* ===== EMBEDDED CSS FROM styles.css & navy.css ===== */
+:root {
+  --bg-primary: #0a0f1a;
+  --bg-secondary: #111827;
+  --bg-tertiary: #1e293b;
+  --border-color: #1e3a5f;
+  --border-bright: #00e5ff;
+  --text-primary: #e0f2fe;
+  --text-secondary: #94a3b8;
+  --text-dim: #475569;
+  --accent-cyan: #00e5ff;
+  --accent-amber: #ffb300;
+  --accent-red: #ff4444;
+  --accent-green: #00f5a0;
+  --success: #00f5a0;
+  --warn: #ffb300;
+  --danger: #ff4444;
+  --font-mono: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+  --font-sans: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  --glow-cyan: 0 0 10px #00e5ff, 0 0 20px #00e5ff;
+  --glow-amber: 0 0 10px #ffb300, 0 0 20px #ffb300;
+  --transition-fast: 150ms ease-out;
+  --transition-normal: 300ms ease-out;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; overflow: hidden; font-family: var(--font-sans); background: var(--bg-primary); color: var(--text-primary); font-size: 14px; line-height: 1.5; }
+body::before { content: ''; position: fixed; inset: 0; background: radial-gradient(ellipse at 50% 0%, rgba(0, 229, 255, 0.08) 0%, transparent 60%), radial-gradient(ellipse at 50% 100%, rgba(255, 179, 0, 0.05) 0%, transparent 50%); pointer-events: none; z-index: 0; }
+
+/* Layout */
+.hud-header { display: flex; justify-content: space-between; align-items: center; padding: 12px 24px; background: linear-gradient(180deg, rgba(17, 24, 39, 0.95) 0%, rgba(10, 15, 26, 0.9) 100%); border-bottom: 1px solid var(--border-color); backdrop-filter: blur(20px); position: relative; z-index: 100; flex-wrap: wrap; gap: 12px; }
+.brand { display: flex; align-items: center; gap: 12px; }
+.orb { width: 12px; height: 12px; background: var(--accent-cyan); border-radius: 50%; box-shadow: var(--glow-cyan); animation: pulse 2s infinite; }
+@keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.6; transform: scale(0.9); } }
+.brand h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.5px; background: linear-gradient(90deg, var(--accent-cyan), #fff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; display: flex; align-items: center; gap: 8px; }
+.sep { color: var(--border-color); font-weight: 300; }
+.status-pill { font-size: 0.65rem; color: var(--success); background: rgba(0, 245, 160, 0.1); border: 1px solid rgba(0, 245, 160, 0.3); padding: 4px 10px; border-radius: 100px; font-family: var(--font-mono); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+.center-widgets { display: flex; gap: 24px; align-items: center; }
+.weather-widget { text-align: center; }
+.weather-location { font-size: 0.7rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px; }
+.weather-temp { font-size: 2rem; font-weight: 700; font-family: var(--font-mono); color: var(--accent-cyan); line-height: 1; text-shadow: 0 0 20px rgba(0, 229, 255, 0.5); }
+.weather-condition { font-size: 0.75rem; color: var(--text-secondary); margin-top: 2px; }
+.weather-feels { font-size: 0.65rem; color: var(--text-dim); margin-top: 2px; }
+.weather-updated { font-size: 0.6rem; color: var(--text-dim); margin-top: 4px; }
+.calendar-widget { font-size: 1rem; font-weight: 600; font-family: var(--font-mono); color: var(--text-secondary); background: var(--bg-tertiary); padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border-color); }
+.right-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: flex-end; }
+.pill { font-size: 0.65rem; font-family: var(--font-mono); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; padding: 4px 10px; border-radius: 100px; border: 1px solid transparent; }
+.os-monitor { color: var(--success); background: rgba(0, 245, 160, 0.1); border-color: rgba(0, 245, 160, 0.3); }
+.voice-ready { color: var(--accent-cyan); background: rgba(0, 229, 255, 0.1); border-color: rgba(0, 229, 255, 0.3); }
+.theme-switcher { display: flex; gap: 6px; }
+.theme-btn { background: var(--bg-tertiary); border: 1px solid var(--border-color); color: var(--text-secondary); padding: 6px 10px; border-radius: 6px; font-size: 0.7rem; font-family: var(--font-mono); cursor: pointer; transition: var(--transition-fast); }
+.theme-btn:hover { border-color: var(--accent-cyan); color: var(--accent-cyan); }
+.theme-btn.active { border-color: var(--accent-cyan); background: rgba(0, 229, 255, 0.15); color: var(--accent-cyan); }
+.clock { font-family: var(--font-mono); font-size: 1.1rem; font-weight: 600; color: var(--text-primary); text-shadow: 0 0 10px rgba(0, 229, 255, 0.3); }
+.status-badge { font-size: 0.65rem; font-family: var(--font-mono); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; padding: 6px 12px; border-radius: 6px; background: rgba(0, 245, 160, 0.15); color: var(--success); border: 1px solid rgba(0, 245, 160, 0.3); animation: blink 2s infinite; }
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+.hud-body { display: flex; height: calc(100vh - 100px); position: relative; z-index: 10; }
+.sidebar { width: 260px; background: linear-gradient(180deg, rgba(17, 24, 39, 0.98) 0%, rgba(10, 15, 26, 0.95) 100%); border-right: 1px solid var(--border-color); padding: 20px; display: flex; flex-direction: column; overflow-y: auto; flex-shrink: 0; }
+.sidebar-nav { display: flex; flex-direction: column; gap: 8px; }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: 10px; color: var(--text-secondary); font-size: 0.85rem; font-weight: 500; cursor: pointer; transition: var(--transition-fast); text-align: left; width: 100%; }
+.nav-item:hover { border-color: var(--accent-cyan); color: var(--accent-cyan); background: rgba(0, 229, 255, 0.05); }
+.nav-item.active { border-color: var(--accent-cyan); color: var(--accent-cyan); background: rgba(0, 229, 255, 0.1); }
+.nav-icon { flex-shrink: 0; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; }
+.shortcut { margin-left: auto; font-size: 0.65rem; color: var(--text-dim); font-family: var(--font-mono); background: var(--bg-primary); padding: 2px 6px; border-radius: 4px; }
+.nav-sub { padding-left: 30px; font-size: 0.7rem; color: var(--text-dim); margin-top: -4px; margin-bottom: 4px; cursor: pointer; transition: var(--transition-fast); }
+.nav-sub:hover { color: var(--accent-cyan); }
+.sidebar-footer { margin-top: auto; padding-top: 20px; border-top: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 10px; }
+.offline-fallback { font-size: 0.65rem; color: var(--warn); font-family: var(--font-mono); text-align: center; }
+.sidebar-footer button { width: 100%; padding: 10px; background: var(--bg-tertiary); border: 1px solid var(--border-color); color: var(--text-primary); border-radius: 8px; font-size: 0.8rem; font-weight: 500; cursor: pointer; transition: var(--transition-fast); font-family: inherit; }
+.sidebar-footer button:hover { border-color: var(--accent-cyan); color: var(--accent-cyan); }
+
+.main-content { flex: 1; display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(3, 1fr); gap: 16px; padding: 16px; overflow-y: auto; min-height: 0; }
+.quad { background: linear-gradient(145deg, rgba(17, 24, 39, 0.9) 0%, rgba(10, 15, 26, 0.95) 100%); border: 1px solid var(--border-color); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; overflow: hidden; transition: var(--transition-normal); }
+.quad:hover { border-color: rgba(0, 229, 255, 0.3); box-shadow: 0 0 30px rgba(0, 229, 255, 0.05); }
+.quad h2 { font-size: 0.85rem; font-weight: 600; color: var(--accent-cyan); margin-bottom: 16px; text-transform: uppercase; letter-spacing: 1px; font-family: var(--font-mono); border-bottom: 1px solid var(--border-color); padding-bottom: 12px; }
+
+/* Telemetry Quad */
+.metrics-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
+.metric-card { background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: 12px; padding: 16px; transition: var(--transition-fast); }
+.metric-card:hover { border-color: var(--accent-cyan); }
+.metric-label { display: flex; align-items: center; gap: 8px; font-size: 0.7rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.5px; font-family: var(--font-mono); margin-bottom: 8px; }
+.metric-icon { color: var(--accent-cyan); }
+.metric-value { font-size: 1.75rem; font-weight: 700; font-family: var(--font-mono); color: var(--accent-cyan); line-height: 1; text-shadow: 0 0 15px rgba(0, 229, 255, 0.4); }
+.metric-sub { font-size: 0.7rem; color: var(--text-dim); margin-top: 4px; }
+.progress-bar { height: 6px; background: var(--bg-primary); border-radius: 3px; margin-top: 10px; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent-cyan), var(--accent-amber)); border-radius: 3px; transition: width 1s ease-out; box-shadow: 0 0 10px var(--accent-cyan); }
+.tech-log { background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 8px; padding: 12px; max-height: 150px; overflow-y: auto; font-family: var(--font-mono); font-size: 0.7rem; line-height: 1.8; }
+.log-entry { color: var(--text-secondary); border-bottom: 1px solid var(--border-color); padding-bottom: 4px; margin-bottom: 4px; }
+.log-entry:last-child { border-bottom: none; margin-bottom: 0; }
+
+/* Chat Quad */
+.chat-header { font-size: 0.7rem; font-weight: 600; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; font-family: var(--font-mono); margin-bottom: 12px; }
+.chat-messages { flex: 1; overflow-y: auto; padding-right: 8px; display: flex; flex-direction: column; gap: 12px; }
+.chat-message { padding: 12px 14px; background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: 10px; font-size: 0.8rem; line-height: 1.5; }
+.chat-message.hermes { border-color: var(--accent-cyan); }
+.chat-message.user { border-color: var(--accent-amber); margin-left: 20%; }
+.hermes-label { font-size: 0.6rem; font-weight: 700; color: var(--accent-cyan); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; font-family: var(--font-mono); }
+.chat-input { display: flex; gap: 8px; margin-top: 16px; }
+.chat-input input { flex: 1; background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 8px; padding: 12px 14px; color: var(--text-primary); font-family: inherit; font-size: 0.85rem; outline: none; transition: var(--transition-fast); }
+.chat-input input:focus { border-color: var(--accent-cyan); box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.1); }
+.chat-svg-icon { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: 8px; cursor: pointer; transition: var(--transition-fast); }
+.chat-svg-icon:hover { border-color: var(--accent-cyan); }
+#btn-send, #btn-voice { width: 48px; height: 48px; background: linear-gradient(135deg, var(--accent-cyan), #0099cc); border: none; border-radius: 8px; color: var(--bg-primary); font-weight: 700; cursor: pointer; transition: var(--transition-fast); }
+#btn-send:hover, #btn-voice:hover { transform: translateY(-2px); box-shadow: 0 5px 20px rgba(0, 229, 255, 0.4); }
+
+/* Core Quad - The Reactor */
+.core-quad { display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; padding: 10px; }
+.core-container { width: 100%; max-width: 420px; aspect-ratio: 1; position: relative; }
+.core-visual { width: 100%; height: 100%; position: relative; }
+#core-image { display: none; }
+.core-svg { width: 100%; height: 100%; }
+.core-fallback { display: none; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 2rem; font-weight: 700; color: var(--accent-amber); text-shadow: var(--glow-amber); letter-spacing: 4px; }
+.core-aura { animation: rotate 60s linear infinite; }
+@keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.core-amber-aura { animation: rotate 40s linear infinite reverse; }
+.hud-brackets { animation: pulse 4s ease-in-out infinite; }
+@keyframes pulse { 0%, 100% { opacity: 0.82; } 50% { opacity: 1; } }
+.outer-rings { animation: rotate 120s linear infinite; }
+.orbit-plane-1 { animation: rotate 80s linear infinite; }
+.orbit-plane-2 { animation: rotate 100s linear infinite reverse; }
+.orbit-plane-3 { animation: rotate 70s linear infinite; }
+.middle-rings { animation: rotate 50s linear infinite reverse; }
+.inner-rings { animation: rotate 30s linear infinite; }
+.pulse-ring { animation: pulse-ring 2s ease-in-out infinite; }
+@keyframes pulse-ring { 0%, 100% { transform: scale(1); opacity: 0.78; } 50% { transform: scale(1.05); opacity: 1; } }
+.core-glow-bg, .core-center { animation: glow-pulse 3s ease-in-out infinite; }
+@keyframes glow-pulse { 0%, 100% { filter: url(#glowStrong) drop-shadow(0 0 20px #ff7b00); } 50% { filter: url(#glowStrong) drop-shadow(0 0 40px #ff7b00) drop-shadow(0 0 60px #ff4800); } }
+.core-ring-hot { animation: rotate 20s linear infinite; }
+.core-ring-inner { animation: rotate 15s linear infinite reverse; }
+.core-hot-dot { animation: pulse 1.5s ease-in-out infinite; }
+.core-needle { animation: rotate 60s linear infinite; transform-origin: 210px 180px; }
+.orbit-plane-1 .orbit-arc-1, .orbit-plane-2 .orbit-arc-2, .orbit-plane-3 .orbit-arc-3 { animation: dash 4s linear infinite; }
+@keyframes dash { to { stroke-dashoffset: -400; } }
+.orbit-marker { animation: float 3s ease-in-out infinite; }
+@keyframes float { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(5px, 5px); } }
+.flare-circle { animation: pulse 2s ease-in-out infinite; }
+.waveform-title { text-align: center; margin-top: 16px; font-size: 0.7rem; font-weight: 600; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; font-family: var(--font-mono); }
+.waveform { display: flex; align-items: flex-end; justify-content: center; gap: 3px; height: 80px; margin-top: 8px; }
+.waveform-bars { display: flex; align-items: flex-end; justify-content: center; gap: 3px; height: 100%; width: 100%; max-width: 380px; }
+.bar { width: 6px; background: linear-gradient(180deg, var(--accent-amber), var(--accent-cyan)); border-radius: 3px 3px 0 0; animation: waveform 1.2s ease-in-out infinite; opacity: 0.9; }
+@keyframes waveform { 0%, 100% { transform: scaleY(0.3); } 50% { transform: scaleY(1); } }
+.last-command { margin-top: 16px; text-align: center; font-size: 0.7rem; color: var(--text-dim); font-family: var(--font-mono); }
+
+/* Alerts Quad */
+.speedometer { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+.speed-item { background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: 12px; padding: 16px; text-align: center; transition: var(--transition-fast); }
+.speed-item:hover { border-color: var(--accent-cyan); }
+.speed-item label { font-size: 0.65rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.5px; font-family: var(--font-mono); display: block; margin-bottom: 8px; }
+.speed-value { font-size: 1.25rem; font-weight: 700; font-family: var(--font-mono); color: var(--accent-cyan); }
+.speed-item.status-badge { display: flex; align-items: center; justify-content: center; }
+.event-log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
+.log-tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+.tab { padding: 6px 12px; background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: 6px; font-size: 0.7rem; color: var(--text-secondary); cursor: pointer; transition: var(--transition-fast); font-family: var(--font-mono); }
+.tab:hover, .tab.active { border-color: var(--accent-cyan); color: var(--accent-cyan); background: rgba(0, 229, 255, 0.1); }
+.log-entries { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+.log-entry { padding: 10px 12px; background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: 8px; font-size: 0.75rem; line-height: 1.5; font-family: var(--font-mono); transition: var(--transition-fast); }
+.log-entry:hover { border-color: var(--accent-cyan); }
+.log-controls { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border-color); flex-wrap: wrap; gap: 12px; }
+.log-controls button { padding: 8px 16px; background: var(--bg-tertiary); border: 1px solid var(--border-color); color: var(--text-primary); border-radius: 8px; font-size: 0.75rem; cursor: pointer; transition: var(--transition-fast); font-family: inherit; }
+.log-controls button:hover { border-color: var(--accent-cyan); color: var(--accent-cyan); }
+.sound-toggle { display: flex; align-items: center; gap: 8px; font-size: 0.7rem; color: var(--text-secondary); }
+
+/* Voice Quad */
+.interaction-mode { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+.mode-btn { padding: 8px 16px; background: var(--bg-tertiary); border: 1px solid var(--border-color); color: var(--text-secondary); border-radius: 8px; font-size: 0.75rem; cursor: pointer; transition: var(--transition-fast); font-family: inherit; }
+.mode-btn:hover, .mode-btn.active { border-color: var(--accent-cyan); color: var(--accent-cyan); background: rgba(0, 229, 255, 0.1); }
+.mode-btn.active { border-color: var(--accent-cyan); background: rgba(0, 229, 255, 0.2); color: var(--accent-cyan); }
+.audio-indicator { width: 40px; height: 40px; background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; cursor: pointer; transition: var(--transition-fast); }
+.voice-profiles { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+.profile { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: 10px; cursor: pointer; transition: var(--transition-fast); }
+.profile:hover { border-color: var(--accent-cyan); }
+.profile.active { border-color: var(--accent-cyan); background: rgba(0, 229, 255, 0.1); }
+.profile small { color: var(--text-dim); font-size: 0.65rem; }
+.voice-controls { background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+.control-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.control-row:last-child { margin-bottom: 0; }
+.control-row label { width: 80px; font-size: 0.75rem; color: var(--text-secondary); font-family: var(--font-mono); }
+.control-row select, .control-row input[type="range"] { flex: 1; background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-primary); padding: 8px 10px; font-family: inherit; accent-color: var(--accent-cyan); }
+.command-history { background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 12px; padding: 16px; font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-secondary); }
+.cmd-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+.shortcuts { font-size: 0.65rem; color: var(--text-dim); text-align: center; font-family: var(--font-mono); }
+
+/* CRM Quad */
+.crm-search { margin-bottom: 16px; }
+.crm-search input { width: 100%; background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 8px; padding: 12px 14px; color: var(--text-primary); font-family: inherit; font-size: 0.85rem; outline: none; }
+.crm-search input:focus { border-color: var(--accent-cyan); }
+table { width: 100%; border-collapse: collapse; font-size: 0.75rem; }
+th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border-color); font-family: var(--font-mono); font-size: 0.7rem; }
+th { color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; }
+tbody tr:hover td { background: rgba(0, 229, 255, 0.05); }
+.funnel-modal { margin-top: 20px; padding: 16px; background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: 12px; }
+.funnel-modal h3 { margin-bottom: 16px; font-size: 0.8rem; color: var(--accent-cyan); }
+.funnel-steps { display: flex; gap: 8px; align-items: center; justify-content: center; flex-wrap: wrap; }
+.funnel-step { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 16px; background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 8px; min-width: 80px; }
+.funnel-step.active { border-color: var(--accent-cyan); background: rgba(0, 229, 255, 0.1); }
+.step-number { font-size: 1.25rem; font-weight: 700; font-family: var(--font-mono); color: var(--accent-cyan); }
+.step-label { font-size: 0.65rem; color: var(--text-secondary); text-align: center; }
+
+/* Solar Quad */
+.solar-production { background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: 12px; padding: 20px; }
+.solar-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; }
+.solar-header h3 { font-size: 0.85rem; color: var(--accent-cyan); font-weight: 600; }
+.solar-main { font-size: 3rem; font-weight: 700; font-family: var(--font-mono); color: var(--accent-amber); line-height: 1; text-shadow: 0 0 30px rgba(255, 179, 0, 0.5); }
+.solar-main span { font-size: 1.5rem; font-weight: 500; color: var(--text-dim); margin-left: 8px; }
+.solar-stats { display: flex; gap: 24px; flex-wrap: wrap; }
+.solar-stats .stat { flex: 1; min-width: 120px; }
+.solar-stats .stat > span { display: block; font-size: 1.25rem; font-weight: 700; font-family: var(--font-mono); color: var(--accent-cyan); margin-bottom: 4px; }
+.solar-stats .stat > div { font-size: 0.7rem; color: var(--text-dim); }
+.solar-chart { display: flex; align-items: flex-end; justify-content: space-around; height: 150px; margin-top: 20px; gap: 8px; padding: 0 10px; }
+.bar-wrapper { display: flex; flex-direction: column; align-items: center; gap: 8px; flex: 1; height: 100%; }
+.bar { width: 100%; background: linear-gradient(180deg, var(--accent-amber), var(--accent-cyan)); border-radius: 4px 4px 0 0; transition: height 1s ease-out; opacity: 0.9; box-shadow: 0 0 15px rgba(255, 179, 0, 0.3); }
+.bar-label { font-size: 0.65rem; color: var(--text-dim); font-family: var(--font-mono); }
+#btn-solar-toggle { width: 100%; padding: 12px; background: linear-gradient(135deg, var(--accent-amber), #ff8c00); border: none; border-radius: 8px; color: var(--bg-primary); font-weight: 700; cursor: pointer; font-family: inherit; font-size: 0.85rem; transition: var(--transition-fast); margin-top: 16px; }
+
+/* Footer */
+.hud-footer { grid-column: 1 / -1; text-align: center; padding: 16px; font-size: 0.65rem; color: var(--text-dim); font-family: var(--font-mono); border-top: 1px solid var(--border-color); background: var(--bg-secondary); }
+
+/* Responsive */
+@media (max-width: 1200px) { .main-content { grid-template-columns: 1fr; } .sidebar { position: fixed; left: -280px; top: 0; height: 100vh; z-index: 200; transition: left 0.3s ease; } .sidebar.open { left: 0; } }
+@media (max-width: 768px) { .hud-header { flex-direction: column; align-items: stretch; } .center-widgets { justify-content: center; order: -1; } .right-controls { justify-content: center; } .speedometer { grid-template-columns: repeat(2, 1fr); } }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--bg-primary); }
+::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--accent-cyan); }
+</style>
 </head>
 <body data-theme="navy" data-color-scheme="dark" class="dark-mode theme-navy" lang="pt-BR">
   <header class="hud-header">
@@ -17,19 +244,19 @@
     </div>
     <div class="center-widgets">
       <div class="weather-widget" id="weather-widget">
-      <div class="weather-location">Peruíbe, SP</div>
-      <div class="weather-temp">28°C</div>
-      <div class="weather-condition">Parcialmente nublado</div>
-      <div class="weather-feels">Sensação: 30°C</div>
-      <div class="weather-updated">Atualizado: 13:18:29</div>
-    </div>
+        <div class="weather-location">Peruíbe, SP</div>
+        <div class="weather-temp">28°C</div>
+        <div class="weather-condition">Parcialmente nublado</div>
+        <div class="weather-feels">Sensação: 30°C</div>
+        <div class="weather-updated">Atualizado: 13:18:29</div>
+      </div>
       <div class="calendar-widget" id="calendar-widget">21/12/2026</div>
     </div>
     <div class="right-controls">
       <div class="pill os-monitor">OS MONITOR: SECURE</div>
       <div class="pill voice-ready">VOICE: READY</div>
       <div class="theme-switcher">
-        <button class="theme-btn" data-theme="navy">Navy</button>
+        <button class="theme-btn active" data-theme="navy">Navy</button>
         <button class="theme-btn" data-theme="emerald">Emerald</button>
         <button class="theme-btn" data-theme="cyan">Cyan</button>
         <button class="theme-btn" data-theme="amethyst">Amethyst</button>
@@ -88,7 +315,8 @@
             <div class="progress-bar"><div class="progress-fill" style="width: 37%;"></div></div>
           </div>
         </div>
-        <div class="tech-log"><div class="log-entry">[13:18:29] CPU 11% RAM 79% GPU 11% Disk 37%</div>
+        <div class="tech-log">
+          <div class="log-entry">[13:18:29] CPU 11% RAM 79% GPU 11% Disk 37%</div>
           <div class="log-entry" id="tech-log-1">[13:18:29] Telemetry update: CPU=10.8% RAM=79.5% GPU=10.7% Disk=37.4%</div>
           <div class="log-entry" id="tech-log-2">[14:12:28] Hardware stable (Normal load)</div>
           <div class="log-entry" id="tech-log-3">[14:12:32] Voice engine synced</div>
@@ -98,7 +326,6 @@
       <section class="quad chat-quad" id="section-chat">
         <div class="chat-header">HERMES AI CHAT</div>
         <div class="chat-messages" id="chat-messages">
-          <!-- Initial visual example messages -->
           <div class="chat-message hermes">
             <div class="hermes-label">HERMES AI</div>
             <div style="display: flex; align-items: center; gap: 6px;">
@@ -111,7 +338,7 @@
         </div>
         <div class="chat-input">
           <input type="text" id="chat-input" placeholder="Pergunte algo ao HERMES...">
-          <span class="chat-svg-icon microphone" title="Entrada por voz" aria-label="Microfone"></span>
+          <span class="chat-svg-icon microphone" title="Entrada por voz" aria-label="Microfone">🎤</span>
           <button id="btn-send"><span class="chat-svg-icon airplane">▶</span></button>
           <button id="btn-voice" title="Entrada por voz">🎤</button>
         </div>
@@ -120,10 +347,9 @@
       <section class="quad core-quad" id="section-core">
         <div class="core-container">
           <div class="core-visual" id="core-visual">
-            <img id="core-image" src="./HERMES __ JARVIS HUD_files/core-jarvis.png" alt="Núcleo de voz" style="display:none;" onerror="this.style.display='none'; document.getElementById('core-fallback').style.display='flex';">
+            <img id="core-image" src="" alt="Núcleo de voz" style="display:none;" onerror="this.style.display='none'; document.getElementById('core-fallback').style.display='flex';">
             <svg class="core-svg core-orbital core-orbital-pro core-hyper-v2" viewBox="0 0 420 360" aria-hidden="true">
               <defs>
-                <!-- Intense multi-layer solar plasma core -->
                 <radialgradient id="hyperAmberCore" cx="50%" cy="50%" r="50%">
                   <stop offset="0%" stop-color="#fffdf5" stop-opacity="1"></stop>
                   <stop offset="22%" stop-color="#ffd56b" stop-opacity="1"></stop>
@@ -131,26 +357,22 @@
                   <stop offset="76%" stop-color="#d93800" stop-opacity="0.52"></stop>
                   <stop offset="100%" stop-color="#661200" stop-opacity="0"></stop>
                 </radialgradient>
-                <!-- Outer volumetric cyan energy halo -->
                 <radialgradient id="hyperCyanAura" cx="50%" cy="50%" r="50%">
                   <stop offset="0%" stop-color="#00e5ff" stop-opacity="0.32"></stop>
                   <stop offset="42%" stop-color="#009ec2" stop-opacity="0.16"></stop>
                   <stop offset="72%" stop-color="#004e66" stop-opacity="0.06"></stop>
                   <stop offset="100%" stop-color="#00e5ff" stop-opacity="0"></stop>
                 </radialgradient>
-                <!-- Hot amber bloom behind the plasma core -->
                 <radialgradient id="hyperAmberAura" cx="50%" cy="50%" r="50%">
                   <stop offset="0%" stop-color="#ff8c00" stop-opacity="0.48"></stop>
                   <stop offset="48%" stop-color="#ff4800" stop-opacity="0.18"></stop>
                   <stop offset="100%" stop-color="#ff2200" stop-opacity="0"></stop>
                 </radialgradient>
-                <!-- Cyan lens flare gradient -->
                 <radialgradient id="nodeFlareCyan" cx="50%" cy="50%" r="50%">
                   <stop offset="0%" stop-color="#e8ffff" stop-opacity="1"></stop>
                   <stop offset="35%" stop-color="#00e5ff" stop-opacity="0.9"></stop>
                   <stop offset="100%" stop-color="#00e5ff" stop-opacity="0"></stop>
                 </radialgradient>
-                <!-- Amber lens flare gradient -->
                 <radialgradient id="nodeFlareAmber" cx="50%" cy="50%" r="50%">
                   <stop offset="0%" stop-color="#fff8e0" stop-opacity="1"></stop>
                   <stop offset="35%" stop-color="#ffb300" stop-opacity="0.9"></stop>
@@ -158,54 +380,34 @@
                 </radialgradient>
                 <filter id="glowAmber" x="-60%" y="-60%" width="220%" height="220%">
                   <fegaussianblur stdDeviation="6.5" result="blur"></fegaussianblur>
-                  <femerge>
-                    <femergenode in="blur"></femergenode>
-                    <femergenode in="SourceGraphic"></femergenode>
-                  </femerge>
+                  <femerge><femergenode in="blur"></femergenode><femergenode in="SourceGraphic"></femergenode></femerge>
                 </filter>
                 <filter id="glowCyan" x="-50%" y="-50%" width="200%" height="200%">
                   <fegaussianblur stdDeviation="3.2" result="blur"></fegaussianblur>
-                  <femerge>
-                    <femergenode in="blur"></femergenode>
-                    <femergenode in="SourceGraphic"></femergenode>
-                  </femerge>
+                  <femerge><femergenode in="blur"></femergenode><femergenode in="SourceGraphic"></femergenode></femerge>
                 </filter>
                 <filter id="glowStrong" x="-70%" y="-70%" width="240%" height="240%">
                   <fegaussianblur stdDeviation="10" result="blur"></fegaussianblur>
-                  <femerge>
-                    <femergenode in="blur"></femergenode>
-                    <femergenode in="SourceGraphic"></femergenode>
-                  </femerge>
+                  <femerge><femergenode in="blur"></femergenode><femergenode in="SourceGraphic"></femergenode></femerge>
                 </filter>
               </defs>
-
-              <!-- Volumetric background auras -->
               <circle class="core-aura" cx="210" cy="180" r="168" fill="url(#hyperCyanAura)"></circle>
               <circle class="core-amber-aura" cx="210" cy="180" r="102" fill="url(#hyperAmberAura)"></circle>
-
-              <!-- Outer HUD frame corners & side tactical brackets -->
               <g class="hud-brackets" opacity="0.82">
-                <!-- Outer panel reticle corners -->
                 <path d="M18 32 L18 18 L32 18" fill="none" stroke="#00e5ff" stroke-width="1.2" opacity="0.45"></path>
                 <path d="M402 32 L402 18 L388 18" fill="none" stroke="#00e5ff" stroke-width="1.2" opacity="0.45"></path>
                 <path d="M18 328 L18 342 L32 342" fill="none" stroke="#00e5ff" stroke-width="1.2" opacity="0.45"></path>
                 <path d="M402 328 L402 342 L388 342" fill="none" stroke="#00e5ff" stroke-width="1.2" opacity="0.45"></path>
-
-                <!-- Left tactical bracket + satellite -->
                 <path d="M26 154 L14 154 L14 206 L26 206" fill="none" stroke="#00e5ff" stroke-width="1.6"></path>
                 <line x1="26" y1="180" x2="66" y2="180" stroke="#00e5ff" stroke-width="1" stroke-dasharray="3 3" opacity="0.72"></line>
                 <circle class="flare-circle" cx="38" cy="180" r="10" fill="url(#nodeFlareCyan)"></circle>
                 <circle class="orbit-marker node-cyan" cx="38" cy="180" r="3" fill="#e8ffff"></circle>
                 <circle cx="38" cy="180" r="12" fill="none" stroke="#00e5ff" stroke-width="0.9" stroke-dasharray="6 4" opacity="0.7"></circle>
-
-                <!-- Right tactical bracket + satellite -->
                 <path d="M394 154 L406 154 L406 206 L394 206" fill="none" stroke="#00e5ff" stroke-width="1.6"></path>
                 <line x1="354" y1="180" x2="394" y2="180" stroke="#00e5ff" stroke-width="1" stroke-dasharray="3 3" opacity="0.72"></line>
                 <circle class="flare-circle" cx="382" cy="180" r="10" fill="url(#nodeFlareAmber)"></circle>
                 <circle class="orbit-marker node-amber" cx="382" cy="180" r="3" fill="#fff8e0"></circle>
                 <circle cx="382" cy="180" r="12" fill="none" stroke="#ffb300" stroke-width="0.9" stroke-dasharray="6 4" opacity="0.75"></circle>
-
-                <!-- Diagonal satellite links -->
                 <circle cx="68" cy="54" r="5" fill="none" stroke="#00e5ff" stroke-width="1" opacity="0.6"></circle>
                 <circle cx="68" cy="54" r="1.8" fill="#00e5ff" opacity="0.85"></circle>
                 <line x1="72" y1="58" x2="112" y2="92" stroke="#00e5ff" stroke-width="0.7" opacity="0.45"></line>
@@ -213,14 +415,11 @@
                 <circle cx="352" cy="306" r="1.8" fill="#ffb300" opacity="0.85"></circle>
                 <line x1="348" y1="302" x2="308" y2="268" stroke="#ffb300" stroke-width="0.7" opacity="0.45"></line>
               </g>
-
-              <!-- Outer calibrated HUD bezel + degree markings (slow clockwise) -->
               <g class="outer-rings">
                 <circle cx="210" cy="180" r="142" fill="none" stroke="#00e5ff" stroke-width="0.9" stroke-dasharray="2 7" opacity="0.62"></circle>
                 <circle cx="210" cy="180" r="134" fill="none" stroke="#00e5ff" stroke-width="2.2" stroke-dasharray="56 16 12 16 4 16" opacity="0.92" filter="url(#glowCyan)"></circle>
                 <circle cx="210" cy="180" r="123" fill="none" stroke="#00e5ff" stroke-width="1" stroke-dasharray="16 6 4 6" opacity="0.52"></circle>
                 <circle cx="210" cy="180" r="115" fill="none" stroke="#ffb300" stroke-width="1.2" stroke-dasharray="14 64" opacity="0.65"></circle>
-                <!-- Compass ticks -->
                 <g class="hud-ticks" stroke="#00e5ff" stroke-width="1.5" opacity="0.9">
                   <line x1="210" y1="34" x2="210" y2="48"></line>
                   <line x1="210" y1="312" x2="210" y2="326"></line>
@@ -231,7 +430,6 @@
                   <line x1="312" y1="78" x2="302" y2="88"></line>
                   <line x1="108" y1="282" x2="118" y2="272"></line>
                 </g>
-                <!-- Degree labels -->
                 <g class="hud-degree-labels" fill="#8be8ff" font-family="Consolas, monospace" font-size="8" text-anchor="middle" opacity="0.72">
                   <text x="210" y="29">000°</text>
                   <text x="366" y="183">090°</text>
@@ -239,8 +437,6 @@
                   <text x="54" y="183">270°</text>
                 </g>
               </g>
-
-              <!-- 3D Orbital Plane 1 (-35 deg) with glowing lens-flare nodes -->
               <g class="orbit-plane-1" transform="rotate(-35 210 180)">
                 <ellipse cx="210" cy="180" rx="164" ry="52" fill="none" stroke="#00e5ff" stroke-width="1.5" opacity="0.7" filter="url(#glowCyan)"></ellipse>
                 <ellipse cx="210" cy="180" rx="164" ry="52" fill="none" stroke="#00e5ff" stroke-width="3" stroke-dasharray="52 290" opacity="0.98" class="orbit-arc-1"></ellipse>
@@ -249,54 +445,38 @@
                 <circle class="flare-circle" cx="46" cy="180" r="11" fill="url(#nodeFlareCyan)"></circle>
                 <circle class="orbit-marker node-cyan" cx="46" cy="180" r="3.5" fill="#e8ffff"></circle>
               </g>
-
-              <!-- 3D Orbital Plane 2 (+25 deg) -->
               <g class="orbit-plane-2" transform="rotate(25 210 180)">
                 <ellipse cx="210" cy="180" rx="154" ry="44" fill="none" stroke="#00e5ff" stroke-width="1.2" opacity="0.5" stroke-dasharray="10 6"></ellipse>
                 <ellipse cx="210" cy="180" rx="154" ry="44" fill="none" stroke="#ffb300" stroke-width="2.5" stroke-dasharray="38 270" opacity="0.92" class="orbit-arc-2"></ellipse>
                 <circle class="flare-circle" cx="210" cy="136" r="11" fill="url(#nodeFlareCyan)"></circle>
                 <circle class="orbit-marker node-cyan" cx="210" cy="136" r="3.2" fill="#e8ffff"></circle>
               </g>
-
-              <!-- 3D Orbital Plane 3 (-66 deg) -->
               <g class="orbit-plane-3" transform="rotate(-66 210 180)">
                 <ellipse cx="210" cy="180" rx="146" ry="38" fill="none" stroke="#ff9900" stroke-width="1.1" opacity="0.45" stroke-dasharray="6 8"></ellipse>
                 <ellipse cx="210" cy="180" rx="146" ry="38" fill="none" stroke="#00e5ff" stroke-width="2.2" stroke-dasharray="26 220" opacity="0.88" class="orbit-arc-3"></ellipse>
                 <circle class="flare-circle" cx="64" cy="180" r="11" fill="url(#nodeFlareAmber)"></circle>
                 <circle class="orbit-marker node-amber" cx="64" cy="180" r="3" fill="#fff8e0"></circle>
               </g>
-
-              <!-- Middle segmented tactical ring (counter-clockwise) -->
               <g class="middle-rings">
                 <circle cx="210" cy="180" r="102" fill="none" stroke="#00e5ff" stroke-width="2" stroke-dasharray="34 12 6 12" opacity="0.88"></circle>
                 <circle cx="210" cy="180" r="89" fill="none" stroke="#ff9900" stroke-width="1.8" stroke-dasharray="26 30" opacity="0.82" filter="url(#glowAmber)"></circle>
                 <circle cx="210" cy="180" r="78" fill="none" stroke="#00e5ff" stroke-width="1" stroke-dasharray="4 6" opacity="0.62"></circle>
               </g>
-
-              <!-- Inner high-speed turbine ring (clockwise) -->
               <g class="inner-rings">
                 <circle cx="210" cy="180" r="66" fill="none" stroke="#ffb300" stroke-width="2.8" stroke-dasharray="26 10 8 10" opacity="0.98" filter="url(#glowAmber)"></circle>
                 <circle cx="210" cy="180" r="54" fill="none" stroke="#00e5ff" stroke-width="1.4" stroke-dasharray="10 6" opacity="0.88"></circle>
               </g>
-
-              <!-- Breathing pulse ring -->
               <circle class="pulse-ring" cx="210" cy="180" r="46" fill="none" stroke="#ff9900" stroke-width="2" opacity="0.78"></circle>
-
-              <!-- Glowing Incandescent Solar Plasma Core -->
               <circle class="core-glow-bg" cx="210" cy="180" r="56" fill="url(#hyperAmberCore)" filter="url(#glowStrong)"></circle>
               <circle class="core-center" cx="210" cy="180" r="36" fill="url(#hyperAmberCore)" filter="url(#glowAmber)"></circle>
               <circle class="core-ring-hot" cx="210" cy="180" r="39" fill="none" stroke="#ffe7b3" stroke-width="2.4" opacity="0.98" filter="url(#glowAmber)"></circle>
               <circle class="core-ring-inner" cx="210" cy="180" r="24" fill="none" stroke="#fff7df" stroke-width="1.2" stroke-dasharray="8 5" opacity="0.88"></circle>
               <circle class="core-hot-dot" cx="210" cy="180" r="9" fill="#fffdf5" opacity="0.95" filter="url(#glowAmber)"></circle>
-
-              <!-- Tactical pointer needle inside core -->
               <g class="core-needle">
                 <line x1="210" y1="180" x2="210" y2="128" stroke="#fff8e0" stroke-width="2.4" stroke-linecap="round" opacity="0.98" filter="url(#glowAmber)"></line>
                 <polygon points="210,122 206,132 214,132" fill="#fff8e0"></polygon>
                 <circle cx="210" cy="180" r="4.5" fill="#fffdf5"></circle>
               </g>
-
-              <!-- Outer precision crosshair -->
               <g class="crosshair" stroke="#00e5ff" stroke-width="1" opacity="0.52">
                 <line x1="210" y1="14" x2="210" y2="54"></line>
                 <line x1="210" y1="306" x2="210" y2="346"></line>
@@ -363,34 +543,15 @@
             <button class="tab" data-filter="sistema">Sistema (2)</button>
           </div>
           <div class="log-entries" id="event-entries">
-            <!-- Alert lines with color-coded tags -->
-            <div class="log-entry">
-              <span style="color: var(--warn); font-weight: 700; text-transform: uppercase; font-size: 0.56rem; margin-right: 6px;">[AVISO]</span>
-              <span>Verificar conexão de rede - latency aumentado</span>
-            </div>
-            <div class="log-entry">
-              <span style="color: var(--accent); font-weight: 700; text-transform: uppercase; font-size: 0.56rem; margin-right: 6px;">[SISTEMA]</span>
-              <span>Atualização de telemetria concluída com sucesso</span>
-            </div>
-            <div class="log-entry">
-              <span style="color: var(--warn); font-weight: 700; text-transform: uppercase; font-size: 0.56rem; margin-right: 6px;">[AVISO]</span>
-              <span>Disco approaching threshold - 85% utilizado</span>
-            </div>
-            <div class="log-entry">
-              <span style="color: var(--accent); font-weight: 700; text-transform: uppercase; font-size: 0.56rem; margin-right: 6px;">[SISTEMA]</span>
-              <span>Voice AI profile sincronizado - JARVIS Tactical</span>
-            </div>
-            <div class="log-entry">
-              <span style="color: var(--danger); font-weight: 700; text-transform: uppercase; font-size: 0.56rem; margin-right: 6px;">[AVISO]</span>
-              <span>Consentimento LGPD pendente - revisar política</span>
-            </div>
+            <div class="log-entry"><span style="color: var(--warn); font-weight: 700; text-transform: uppercase; font-size: 0.56rem; margin-right: 6px;">[AVISO]</span><span>Verificar conexão de rede - latency aumentado</span></div>
+            <div class="log-entry"><span style="color: var(--accent); font-weight: 700; text-transform: uppercase; font-size: 0.56rem; margin-right: 6px;">[SISTEMA]</span><span>Atualização de telemetria concluída com sucesso</span></div>
+            <div class="log-entry"><span style="color: var(--warn); font-weight: 700; text-transform: uppercase; font-size: 0.56rem; margin-right: 6px;">[AVISO]</span><span>Disco approaching threshold - 85% utilizado</span></div>
+            <div class="log-entry"><span style="color: var(--accent); font-weight: 700; text-transform: uppercase; font-size: 0.56rem; margin-right: 6px;">[SISTEMA]</span><span>Voice AI profile sincronizado - JARVIS Tactical</span></div>
+            <div class="log-entry"><span style="color: var(--danger); font-weight: 700; text-transform: uppercase; font-size: 0.56rem; margin-right: 6px;">[AVISO]</span><span>Consentimento LGPD pendente - revisar política</span></div>
           </div>
           <div class="log-controls">
             <button id="btn-clear-log">Limpar Log</button>
-            <div class="sound-toggle">
-              Alertas Sonoros: <span id="sound-status">Ligado</span>
-              <button id="btn-toggle-sound">🔊</button>
-            </div>
+            <div class="sound-toggle">Alertas Sonoros: <span id="sound-status">Ligado</span><button id="btn-toggle-sound">🔊</button></div>
           </div>
         </div>
       </section>
@@ -432,46 +593,17 @@
       <section class="quad crm-quad" id="section-crm">
         <h2>CRM / Leads</h2>
         <div class="crm-panel" id="crm-panel">
-          <div class="crm-search">
-            <input type="text" id="crm-search" placeholder="Pesquisar leads...">
-          </div>
-          <table>
-            <thead>
-              <tr>
-                <th>Nome</th>
-                <th>Email</th>
-                <th>Telefone</th>
-                <th>Estágio</th>
-                <th>Valor</th>
-                <th>Ações</th>
-              </tr>
-            </thead>
-            <tbody id="leads-table"><p>Nenhum lead cadastrado.</p></tbody>
-          </table>
-
+          <div class="crm-search"><input type="text" id="crm-search" placeholder="Pesquisar leads..."></div>
+          <table><thead><tr><th>Nome</th><th>Email</th><th>Telefone</th><th>Estágio</th><th>Valor</th><th>Ações</th></tr></thead>
+          <tbody id="leads-table"><p>Nenhum lead cadastrado.</p></tbody></table>
           <div class="funnel-modal" id="funnel-modal">
             <h3>Funil Meta Ads</h3>
             <div class="funnel-steps">
-              <div class="funnel-step active">
-                <span class="step-number">1</span>
-                <span class="step-label">Novos Leads</span>
-              </div>
-              <div class="funnel-step">
-                <span class="step-number">2</span>
-                <span class="step-label">Contato</span>
-              </div>
-              <div class="funnel-step">
-                <span class="step-number">3</span>
-                <span class="step-label">Proposta</span>
-              </div>
-              <div class="funnel-step">
-                <span class="step-number">4</span>
-                <span class="step-label">Fechado</span>
-              </div>
-              <div class="funnel-step">
-                <span class="step-number">5</span>
-                <span class="step-label">+ Nova Etapa</span>
-              </div>
+              <div class="funnel-step active"><span class="step-number">1</span><span class="step-label">Novos Leads</span></div>
+              <div class="funnel-step"><span class="step-number">2</span><span class="step-label">Contato</span></div>
+              <div class="funnel-step"><span class="step-number">3</span><span class="step-label">Proposta</span></div>
+              <div class="funnel-step"><span class="step-number">4</span><span class="step-label">Fechado</span></div>
+              <div class="funnel-step"><span class="step-number">5</span><span class="step-label">+ Nova Etapa</span></div>
             </div>
           </div>
         </div>
@@ -481,75 +613,199 @@
         <h2>Painel Solar</h2>
         <div class="solar-panel" id="solar-panel">
           <div class="solar-production" id="solar-production">
-      <div class="solar-header">
-        <h3>Produção Real-Time</h3>
-        <div class="solar-main">4.8 <span>kW</span></div>
-      </div>
-      <div class="solar-stats">
-        <div>Hoje: <strong>32.4 kWh</strong></div>
-        <div>Eficiência: <strong>94%</strong></div>
-      </div>
-      <div class="solar-chart">
-        
-          <div class="bar-wrapper">
-            <div class="bar" style="height: 3%; transition: height 0.8s ease-out;"></div>
-            <span class="bar-label">00h</span>
+            <div class="solar-header"><h3>Produção Real-Time</h3><div class="solar-main">4.8 <span>kW</span></div></div>
+            <div class="solar-stats"><div>Hoje: <strong>32.4 kWh</strong></div><div>Eficiência: <strong>94%</strong></div></div>
+            <div class="solar-chart">
+              <div class="bar-wrapper"><div class="bar" style="height: 3%;"></div><span class="bar-label">00h</span></div>
+              <div class="bar-wrapper"><div class="bar" style="height: 1.5%;"></div><span class="bar-label">03h</span></div>
+              <div class="bar-wrapper"><div class="bar" style="height: 7.5%;"></div><span class="bar-label">06h</span></div>
+              <div class="bar-wrapper"><div class="bar" style="height: 31.5%;"></div><span class="bar-label">09h</span></div>
+              <div class="bar-wrapper"><div class="bar" style="height: 63%;"></div><span class="bar-label">12h</span></div>
+              <div class="bar-wrapper"><div class="bar" style="height: 72%;"></div><span class="bar-label">15h</span></div>
+              <div class="bar-wrapper"><div class="bar" style="height: 48%;"></div><span class="bar-label">18h</span></div>
+              <div class="bar-wrapper"><div class="bar" style="height: 12%;"></div><span class="bar-label">21h</span></div>
+            </div>
+            <div class="solar-stats">
+              <div class="stat"><span>4.8 kW</span> Potência Instalada</div>
+              <div class="stat"><span>32.4 kWh</span> Gerado Hoje</div>
+              <div class="stat"><span>94%</span> Eficiência</div>
+            </div>
           </div>
-        
-          <div class="bar-wrapper">
-            <div class="bar" style="height: 1.5%; transition: height 0.8s ease-out;"></div>
-            <span class="bar-label">03h</span>
-          </div>
-        
-          <div class="bar-wrapper">
-            <div class="bar" style="height: 7.5%; transition: height 0.8s ease-out;"></div>
-            <span class="bar-label">06h</span>
-          </div>
-        
-          <div class="bar-wrapper">
-            <div class="bar" style="height: 31.5%; transition: height 0.8s ease-out;"></div>
-            <span class="bar-label">09h</span>
-          </div>
-        
-          <div class="bar-wrapper">
-            <div class="bar" style="height: 63%; transition: height 0.8s ease-out;"></div>
-            <span class="bar-label">12h</span>
-          </div>
-        
-          <div class="bar-wrapper">
-            <div class="bar" style="height: 72%; transition: height 0.8s ease-out;"></div>
-            <span class="bar-label">15h</span>
-          </div>
-        
-          <div class="bar-wrapper">
-            <div class="bar" style="height: 48%; transition: height 0.8s ease-out;"></div>
-            <span class="bar-label">18h</span>
-          </div>
-        
-          <div class="bar-wrapper">
-            <div class="bar" style="height: 12%; transition: height 0.8s ease-out;"></div>
-            <span class="bar-label">21h</span>
-          </div>
-        
-      </div>
-    </div>
-          <div class="solar-stats">
-            <div class="stat"><span>4.8 kW</span> Potência Instalada</div>
-            <div class="stat"><span>32.4 kWh</span> Gerado Hoje</div>
-            <div class="stat"><span>94%</span> Eficiência</div>
-          </div>
+          <button id="btn-solar-toggle" style="display:none;">Toggle</button>
         </div>
-        <button id="btn-solar-toggle" style="display:none;">Toggle</button>
       </section>
     </main>
   </div>
+  <footer class="hud-footer">LGPD Compliance: User Consent Recorded • Anonymous Telemetry • Privacy Policy | Data Export • Reset to Factory Defaults • Vercel/Netlify Ready</footer>
 
-  <!-- LGPD banner is created dynamically by ui.js showConsentBanner() when no consent is stored -->
-  <footer class="hud-footer">
-    LGPD Compliance: User Consent Recorded • Anonymous Telemetry • Privacy Policy | Data Export • Reset to Factory Defaults • Vercel/Netlify Ready
-  </footer>
+  <script>
+    // ===== EMBEDDED JS (main.js logic) =====
+    (function() {
+      'use strict';
+      
+      // Core Animation Loop
+      const coreSVG = document.querySelector('.core-svg');
+      const waveformBars = document.querySelectorAll('.waveform .bar');
+      const cpuEl = document.getElementById('val-cpu');
+      const ramEl = document.getElementById('val-ram');
+      const gpuEl = document.getElementById('val-gpu');
+      const diskEl = document.getElementById('val-disk');
+      const clockEl = document.getElementById('clock');
+      const cpuBar = document.querySelector('#val-cpu + .progress-bar .progress-fill');
+      const ramBar = document.querySelector('#val-ram + .progress-bar .progress-fill');
+      const gpuBar = document.querySelector('#val-gpu + .progress-bar .progress-fill');
+      const diskBar = document.querySelector('#val-disk + .progress-bar .progress-fill');
+      const clockEl2 = document.getElementById('clock');
+      const statusBadge = document.getElementById('status-badge');
+      const chatInput = document.getElementById('chat-input');
+      const chatMessages = document.getElementById('chat-messages');
+      const btnSend = document.getElementById('btn-send');
+      const btnVoice = document.getElementById('btn-voice');
+      const navItems = document.querySelectorAll('.nav-item');
+      const themeButtons = document.querySelectorAll('.theme-btn[data-theme]');
+      const schemeButtons = document.querySelectorAll('.theme-btn[data-scheme]');
+      const themeLink = document.getElementById('theme-link');
 
-  <script type="module" src="./HERMES __ JARVIS HUD_files/main.js.download"></script>
+      // Mock Data Generator
+      function randomTelemetry(base, variance) {
+        return Math.max(0, Math.min(100, base + (Math.random() - 0.5) * variance));
+      }
 
+      function updateTelemetry() {
+        const cpu = randomTelemetry(15, 10).toFixed(1);
+        const ram = randomTelemetry(75, 10).toFixed(1);
+        const gpu = randomTelemetry(20, 15).toFixed(1);
+        const disk = randomTelemetry(35, 5).toFixed(1);
 
-</body></html>
+        cpuEl.textContent = cpu + '%';
+        ramEl.textContent = ram + '%';
+        gpuEl.textContent = gpu + '%';
+        diskEl.textContent = disk + '%';
+
+        if (cpuBar) cpuBar.style.width = cpu + '%';
+        if (ramBar) ramBar.style.width = ram + '%';
+        if (gpuBar) gpuBar.style.width = gpu + '%';
+        if (diskBar) diskBar.style.width = disk + '%';
+      }
+
+      function updateClock() {
+        const now = new Date();
+        const time = now.toLocaleTimeString('pt-BR', { hour12: false, timeZone: 'America/Sao_Paulo' });
+        const date = now.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+        const clockEl = document.getElementById('clock');
+        const calEl = document.getElementById('calendar-widget');
+        if (clockEl) clockEl.textContent = time + ' BRT';
+        if (calEl) calEl.textContent = date;
+      }
+
+      function updateStatusBadge() {
+        if (statusBadge) {
+          statusBadge.textContent = 'ONLINE';
+          statusBadge.className = 'status-badge online';
+        }
+      }
+
+      // Chat Logic
+      function addMessage(text, isUser = false) {
+        const div = document.createElement('div');
+        div.className = 'chat-message' + (isUser ? ' user' : ' hermes');
+        if (!isUser) {
+          div.innerHTML = '<div class="hermes-label">HERMES AI</div><div>' + text + '</div>';
+        } else {
+          div.innerHTML = '<span style="font-size: 0.6rem; color: var(--text-dim);">' + text + '</span>';
+        }
+        chatMessages.appendChild(div);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }
+
+      function handleChat() {
+        const text = chatInput.value.trim();
+        if (!text) return;
+        addMessage(text, true);
+        chatInput.value = '';
+        setTimeout(() => {
+          const responses = [
+            'Processando telemetria... CPU estável em ' + Math.random() * 20 + '%',
+            'Sistema solar operando a ' + (80 + Math.random() * 20).toFixed(0) + '% de eficiência.',
+            'Nenhuma anomalia crítica detectada nos logs de sistema.',
+            'Voice AI profile: JARVIS Tactical ativo.',
+            'Telemetria Windows: RAM ' + (70 + Math.random() * 20).toFixed(0) + '% • CPU ' + (10 + Math.random() * 20).toFixed(1) + '%'
+          ];
+          addMessage(responses[Math.floor(Math.random() * responses.length)]);
+        }, 800);
+      }
+
+      if (btnSend) btnSend.addEventListener('click', handleChat);
+      if (chatInput) chatInput.addEventListener('keypress', e => { if (e.key === 'Enter') handleChat(); });
+      if (btnVoice) btnVoice.addEventListener('click', () => alert('Entrada por voz não implementada no modo demo.'));
+
+      // Navigation
+      navItems.forEach(item => {
+        item.addEventListener('click', () => {
+          navItems.forEach(i => i.classList.remove('active'));
+          item.classList.add('active');
+        });
+      });
+
+      // Theme Switching (Simplified - CSS Variables based)
+      const themes = {
+        navy: { primary: '#0a0f1a', accent: '#00e5ff' },
+        emerald: { primary: '#061a10', accent: '#00f5a0' },
+        cyan: { primary: '#051a2a', accent: '#00e5ff' },
+        amethyst: { primary: '#1a052a', accent: '#b300ff' }
+      };
+
+      themeButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          themeButtons.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          const t = themes[btn.dataset.theme];
+          if (t) {
+            document.documentElement.style.setProperty('--bg-primary', t.primary);
+            document.documentElement.style.setProperty('--accent-cyan', t.accent);
+          }
+        });
+      });
+
+      schemeButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          schemeButtons.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          document.body.dataset.colorScheme = btn.dataset.scheme;
+          document.body.classList.toggle('light-mode', btn.dataset.scheme === 'light');
+          document.body.classList.toggle('dark-mode', btn.dataset.scheme === 'dark');
+        });
+      });
+
+      // Sidebar Toggle for Mobile
+      const sidebar = document.querySelector('.sidebar');
+      if (window.innerWidth <= 1200) {
+        const toggleBtn = document.createElement('button');
+        toggleBtn.innerHTML = '☰';
+        toggleBtn.style.cssText = 'position:fixed;top:16px;left:16px;z-index:300;background:var(--bg-tertiary);border:1px solid var(--border-color);border-radius:8px;padding:8px 12px;color:var(--accent-cyan);font-size:1.2rem;cursor:pointer;';
+        document.body.appendChild(toggleBtn);
+        toggleBtn.addEventListener('click', () => sidebar.classList.toggle('open'));
+      }
+
+      // Initializations
+      updateTelemetry();
+      updateClock();
+      updateStatusBadge();
+      setInterval(updateTelemetry, 3000);
+      setInterval(updateClock, 1000);
+
+      // Waveform Animation Randomizer
+      const bars = document.querySelectorAll('.waveform .bar');
+      function randomizeBars() {
+        bars.forEach(bar => {
+          const h = Math.random() * 12 + 4;
+          bar.style.height = h + 'px';
+        });
+      }
+      setInterval(randomizeBars, 200);
+
+      console.log('[HERMES] HUD Online • JARVIS Tactical Ready');
+    })();
+  </script>
+</body>
+</html>
