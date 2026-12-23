@@ -1,24 +1,2190 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <title>HERMES // JARVIS HUD</title>
-    <style>
-        body { background: #0a0f1a; color: #00e5ff; font-family: monospace; height: 100vh; margin: 0; display: grid; grid-template-columns: 280px 1fr; }
-        .sidebar { background: #111827; padding: 20px; border-right: 1px solid #1e3a5f; }
-        .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; padding: 20px; }
-        .quad { background: #1e293b; border: 1px solid #00e5ff; border-radius: 10px; padding: 20px; }
-        .whatsapp-fab { position: fixed; bottom: 20px; right: 20px; background: #25d366; color: white; padding: 15px 30px; border-radius: 30px; text-decoration: none; }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HERMES // JARVIS HUD</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛡️</text></svg>" />
+  
+  
+<style>
+/* HERMES // JARVIS HUD v3.0 - Tactical 1-Screen 3-Column HUD */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --bg: #040914;
+  --bg-panel: rgba(8, 20, 38, 0.72);
+  --bg-panel-solid: #081426;
+  --panel-border: rgba(0, 229, 255, 0.35);
+  --panel-border-strong: rgba(0, 229, 255, 0.85);
+  --accent: #00e5ff;
+  --accent-dim: rgba(0, 229, 255, 0.14);
+  --text: #e6f4ff;
+  --text-dim: #8bb0cf;
+  --success: #00f59b;
+  --warn: #ffd24d;
+  --danger: #ff476f;
+  --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --mono: 'Consolas', 'Courier New', monospace;
+  --radius: 6px;
+}
+
+html,
+body {
+  height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  overflow: hidden;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* Grade tática de fundo - Etapa 1 */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 50% 48%, rgba(0, 229, 255, 0.04), transparent 46%),
+    linear-gradient(rgba(0, 229, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 229, 255, 0.04) 1px, transparent 1px);
+  background-size: 100% 100%, 32px 32px, 32px 32px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ================= HEADER COMPACTO ================= */
+.hud-header {
+  position: relative;
+  z-index: 10;
+  height: 48px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 14px;
+  background: rgba(5, 13, 26, 0.92);
+  border-bottom: 1px solid var(--panel-border);
+  backdrop-filter: blur(8px);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.orb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--accent) 10%, #006c80 85%);
+  box-shadow: 0 0 10px var(--accent);
+  flex-shrink: 0;
+}
+
+.brand h1 {
+  font-size: 0.95rem;
+  letter-spacing: 1px;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.brand .sep {
+  color: var(--text-dim);
+  font-weight: 400;
+}
+
+.status-pill {
+  font-size: 0.6rem;
+  padding: 3px 8px;
+  border-radius: 4px;
+  border: 1px solid rgba(0, 245, 155, 0.45);
+  color: var(--success);
+  background: rgba(0, 245, 155, 0.08);
+  white-space: nowrap;
+}
+
+.center-widgets {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.weather-widget {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.68rem;
+  color: var(--text-dim);
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid var(--panel-border);
+  border-radius: 4px;
+  padding: 3px 9px;
+}
+
+.weather-location {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.weather-temp {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.weather-updated {
+  display: none;
+}
+
+.calendar-widget {
+  font-size: 0.68rem;
+  color: var(--accent);
+  font-family: var(--mono);
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid var(--panel-border);
+  border-radius: 4px;
+  padding: 3px 8px;
+}
+
+.right-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.pill {
+  font-size: 0.58rem;
+  padding: 3px 7px;
+  border-radius: 4px;
+  border: 1px solid var(--panel-border);
+  color: var(--text-dim);
+  background: rgba(0, 0, 0, 0.28);
+}
+
+.os-monitor {
+  border-color: rgba(0, 245, 155, 0.5);
+  color: var(--success);
+}
+
+.voice-ready {
+  border-color: var(--panel-border);
+  color: var(--accent);
+  transition: color 0.3s ease, border-color 0.3s ease;
+}
+
+.voice-ready.voice-listening {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.theme-switcher {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--panel-border);
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.theme-btn {
+  font-size: 0.58rem;
+  padding: 2px 6px;
+  border: none;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--text-dim);
+  cursor: pointer;
+}
+
+.theme-btn:hover,
+.theme-btn.active {
+  background: var(--accent);
+  color: #031018;
+  font-weight: 600;
+}
+
+.clock {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  color: var(--accent);
+  padding: 0 4px;
+}
+
+.status-badge {
+  font-size: 0.58rem;
+  padding: 3px 8px;
+  border-radius: 4px;
+  border: 1px solid var(--success);
+  color: var(--success);
+  background: rgba(0, 245, 155, 0.12);
+  font-weight: 700;
+}
+
+.status-badge.offline {
+  border-color: var(--danger);
+  color: var(--danger);
+  background: rgba(255, 71, 111, 0.12);
+}
+
+/* ================= SIDEBAR + 3 COLUNAS ================= */
+.hud-body {
+  position: relative;
+  z-index: 5;
+  flex: 1;
+  display: flex;
+  gap: 10px;
+  padding: 10px 12px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.sidebar {
+  width: 185px;
+  flex: 0 0 185px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  background: var(--bg-panel);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius);
+  backdrop-filter: blur(10px);
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.nav-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(0, 229, 255, 0.22);
+  border-radius: 4px;
+  color: var(--text);
+  font-size: 0.72rem;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.nav-item:hover {
+  background: var(--accent);
+  color: var(--bg);
+  border-color: var(--accent);
+}
+
+.nav-item.active {
+  background: var(--accent-dim);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.nav-item .shortcut {
+  font-size: 0.58rem;
+  color: var(--text-dim);
+  font-family: var(--mono);
+}
+
+.nav-item:hover .shortcut {
+  color: var(--bg);
+}
+
+.nav-sub {
+  font-size: 0.64rem;
+  color: var(--text-dim);
+  padding: 3px 6px 3px 16px;
+  cursor: pointer;
+}
+
+.nav-sub:hover {
+  color: var(--accent);
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid rgba(0, 229, 255, 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.offline-fallback {
+  font-size: 0.62rem;
+  color: var(--success);
+  font-family: var(--mono);
+}
+
+.sidebar-footer button {
+  width: 100%;
+  padding: 6px 8px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--panel-border);
+  border-radius: 4px;
+  color: var(--text);
+  font-size: 0.66rem;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.sidebar-footer button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Área principal em 3 colunas */
+.main-content {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1.05fr 1.25fr 1.05fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 10px;
+  overflow: hidden;
+}
+
+#section-telemetry { grid-column: 1; grid-row: 1; }
+#section-chat      { grid-column: 1; grid-row: 2; }
+#section-core      { grid-column: 2; grid-row: 1 / 3; }
+#section-alerts    { grid-column: 3; grid-row: 1; }
+#section-voice     { grid-column: 3; grid-row: 2; }
+#section-crm,
+#section-solar     { display: none; }
+
+/* ================= PAINÉIS TRANSLÚCIDOS COM CANTOS DE MIRA ================= */
+.quad {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  padding: 10px 12px;
+  background: var(--bg-panel);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius);
+  backdrop-filter: blur(10px);
+  box-shadow: inset 0 0 18px rgba(0, 229, 255, 0.05);
+}
+
+.quad::before,
+.quad::after {
+  content: "";
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-color: var(--panel-border-strong);
+  border-style: solid;
+  pointer-events: none;
+}
+
+.quad::before {
+  top: -1px;
+  left: -1px;
+  border-width: 2px 0 0 2px;
+}
+
+.quad::after {
+  bottom: -1px;
+  right: -1px;
+  border-width: 0 2px 2px 0;
+}
+
+.quad h2,
+.chat-header {
+  font-size: 0.72rem;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 700;
+  margin-bottom: 8px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid rgba(0, 229, 255, 0.18);
+  flex-shrink: 0;
+}
+
+/* ================= TELEMETRIA ================= */
+.metrics-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.metric-card {
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  grid-template-areas:
+    "label bar val"
+    "label sub val";
+  align-items: center;
+  gap: 2px 8px;
+  padding: 5px 8px;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(0, 229, 255, 0.16);
+  border-radius: 4px;
+}
+
+.metric-label {
+  grid-area: label;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.metric-value {
+  grid-area: val;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--success);
+  font-family: var(--mono);
+  text-align: right;
+}
+
+.metric-sub {
+  grid-area: sub;
+  font-size: 0.6rem;
+  color: var(--text-dim);
+}
+
+.progress-bar {
+  grid-area: bar;
+  height: 5px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--success));
+  transition: width 0.4s ease;
+}
+
+.tech-log {
+  margin-top: auto;
+  padding-top: 6px;
+  border-top: 1px solid rgba(0, 229, 255, 0.15);
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  color: var(--text-dim);
+  overflow-y: auto;
+  max-height: 62px;
+}
+
+/* ================= CHAT ================= */
+.chat-messages {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 8px;
+  font-size: 0.72rem;
+}
+
+/* Chat message balloons */
+.chat-message {
+  max-width: 80%;
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.chat-message.user {
+  align-self: flex-end;
+  background: rgba(0, 120, 215, 0.28);
+  border: 1px solid rgba(0, 120, 215, 0.4);
+  color: var(--text);
+  margin-left: 8px;
+}
+
+.chat-message.hermes {
+  align-self: flex-start;
+  background: rgba(8, 20, 38, 0.85);
+  border: 1px solid rgba(0, 229, 255, 0.3);
+  color: var(--text);
+  margin-right: 8px;
+}
+
+/* Chat input SVGs */
+.chat-svg-icon {
+  width: 14px;
+  height: 14px;
+  display: inline-block;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.chat-svg-icon.microphone::before {
+  content: '';
+  background: url('data:image/svg+xml;charset=UTF-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="%2300e5ff" d="M12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12 6.477 2 12 2ZM12 4l-2 8 8 2-8 2ZM8.354 5.646l5.656 5.646-1.414 1.416L8.707 12l5.094 5.094-1.414 1.416L7.354 15.646l5.656-5.656-1.415-1.414L8.707 12l-1.394-1.395 5.094-5.095L8.354 5.646Z"/></svg>') no-repeat center/contain;
+  margin-right: 4px;
+}
+.chat-svg-icon.microphone:hover::before {
+  filter: brightness(1.3);
+}
+.chat-svg-icon.airplane::before {
+  content: '';
+  background: url('data:image/svg+xml;charset=UTF-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="%2300e5ff" d="M8 11l5.3-5.3a1 1 0 0 1 1.42 1.42L13 9.42l-5.3 5.3a1 1 0 0 1-1.42-1.42L11 10.58l-5.3-5.3a1 1 0 0 1 1.42-1.42L7 9l5.3 5.3Z"/></svg>') no-repeat center/contain;
+  margin-left: 4px;
+}
+.chat-svg-icon.airplane:hover::before {
+  filter: brightness(1.3);
+}
+
+.chat-message.hermes .hermes-label {
+  display: inline-block;
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+
+/* Microphone icon in input */
+.chat-input input {
+  flex: 1;
+  padding: 7px 10px 7px 32px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--panel-border);
+  border-radius: 4px;
+  color: var(--text);
+  font-size: 0.72rem;
+  outline: none;
+}
+
+.chat-input input::before {
+  content: "";
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='#00e5ff' stroke-width='1.5'><circle cx='12' cy='12' r='5'/><line x1='12' y1='1' x2='12' y2='3'/><line x1='12' y1='21' x2='12' y2='23'/></svg>") no-repeat center/12px;
+  pointer-events: none;
+}
+
+/* Paper plane send button icon */
+.chat-input button {
+  padding: 0 10px;
+  background: var(--accent-dim);
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  color: var(--accent);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.chat-input button span {
+  width: 14px;
+  height: 14px;
+  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='#00e5ff' stroke-width='1.5'><path d='M5 12h4l8 8L5 20z'/><path d='M15 5h4l8 8L15 20z'/></svg>") no-repeat center/8px;
+}
+
+.chat-input {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.chat-input input {
+  flex: 1;
+  padding: 7px 10px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--panel-border);
+  border-radius: 4px;
+  color: var(--text);
+  font-size: 0.72rem;
+  outline: none;
+}
+
+.chat-input input:focus {
+  border-color: var(--accent);
+}
+
+.chat-input button {
+  padding: 0 10px;
+  background: var(--accent-dim);
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+/* ================= NÚCLEO CENTRAL JARVIS ================= */
+#section-core {
+  background: radial-gradient(circle at center, rgba(0, 229, 255, 0.08), rgba(4, 9, 20, 0.55) 70%);
+}
+
+.core-quad::before,
+.core-quad::after {
+  border-color: rgba(0, 229, 255, 0.4) !important;
+}
+
+.core-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.core-visual {
+  position: relative;
+  width: min(320px, 78%);
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  border: 1.5px solid rgba(0, 229, 255, 0.65);
+  background: radial-gradient(circle, rgba(0, 229, 255, 0.16), transparent 68%);
+  box-shadow: 0 0 42px rgba(0, 229, 255, 0.25), inset 0 0 28px rgba(0, 229, 255, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.core-visual img {
+  width: 92%;
+  height: 92%;
+  object-fit: contain;
+  border-radius: 50%;
+  mix-blend-mode: screen;
+  filter: drop-shadow(0 0 14px rgba(0, 229, 255, 0.6));
+}
+
+.core-fallback {
+  font-family: var(--mono);
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.core-status {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.waveform {
+  width: 82%;
+  height: 36px;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid var(--panel-border);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+
+.waveform .bar {
+  width: 2.5px;
+  background: var(--accent);
+  border-radius: 2px;
+  animation: wave-bar 1.1s ease-in-out infinite;
+}
+
+@keyframes wave-bar {
+  0%, 100% { height: 22%; }
+  50% { height: 86%; }
+}
+
+.last-command {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  color: var(--text-dim);
+  text-align: center;
+}
+
+@keyframes rotate-core-outer {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes rotate-core-inner {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(-360deg); }
+}
+
+@keyframes rotate-core-fast {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes core-pulse {
+  0% {
+    r: 15;
+    opacity: 0.6;
+    stroke-width: 2;
+  }
+  50% {
+    r: 45;
+    opacity: 0.15;
+    stroke-width: 1;
+  }
+  100% {
+    r: 15;
+    opacity: 0.6;
+    stroke-width: 2;
+  }
+}
+
+@keyframes center-pulse {
+  0% {
+    r: 10;
+    opacity: 1;
+  }
+  50% {
+    r: 14;
+    opacity: 0.8;
+  }
+  100% {
+    r: 10;
+    opacity: 1;
+  }
+}
+
+.core-svg {
+  /* No base rotation - handled by ring groups */
+}
+
+/* Outer ring group - clockwise, slow (30s) */
+.core-svg .outer-rings {
+  animation: rotate-core-outer 30s linear infinite;
+  transform-origin: 150px 150px;
+}
+
+/* Middle ring group - counter-clockwise, medium (20s) */
+.core-svg .middle-rings {
+  animation: rotate-core-inner 20s linear infinite;
+  transform-origin: 150px 150px;
+}
+
+/* Inner ring group - clockwise, fast (15s) */
+.core-svg .inner-rings {
+  animation: rotate-core-fast 15s linear infinite;
+  transform-origin: 150px 150px;
+}
+
+/* Pulse ring - expands on LISTENING state */
+.core-svg .pulse-ring {
+  animation: none; /* Activated via .listening state */
+}
+
+.core-svg.listening .pulse-ring {
+  animation: core-pulse 2s ease-in-out infinite;
+}
+
+/* Center core pulse on LISTENING state */
+.core-svg .core-center {
+  transform-origin: 150px 150px;
+}
+
+.core-svg.listening .core-center {
+  animation: center-pulse 1.5s ease-in-out infinite;
+}
+
+/* Radial ticks and crosshair rotate slowly with outer rings for subtle effect */
+.core-svg .radial-ticks,
+.core-svg .crosshair {
+  transform-origin: 150px 150px;
+  animation: rotate-core-outer 60s linear infinite;
+}
+
+/* Orbit markers stay fixed for reference */
+
+/* Respect prefers-reduced-motion for core rotation */
+@media (prefers-reduced-motion: reduce) {
+  .core-svg .outer-rings,
+  .core-svg .middle-rings,
+  .core-svg .inner-rings,
+  .core-svg .pulse-ring,
+  .core-svg .core-center,
+  .core-svg .radial-ticks,
+  .core-svg .crosshair {
+    animation: none !important;
+  }
+}
+
+/* Core SVG elements use theme-aware colors via CSS variables */
+.core-svg line,
+.core-svg .radial-ticks line,
+.core-svg .crosshair line {
+  stroke: var(--accent);
+}
+
+.core-svg circle:not(.core-center):not(.orbit-marker) {
+  fill: none !important;
+  stroke: var(--accent);
+}
+
+/* State-based color changes for voice AI */
+.core-svg.listening {
+  stroke: #00ff88 !important;
+  fill: #00ff88 !important;
+  filter: drop-shadow(0 0 8px #00ff88);
+  transition: stroke 0.4s ease, fill 0.4s ease, filter 0.4s ease;
+}
+
+.core-svg.speaking {
+  stroke: #ffb300 !important;
+  fill: #ffb300 !important;
+  filter: drop-shadow(0 0 8px #ffb300);
+  transition: stroke 0.4s ease, fill 0.4s ease, filter 0.4s ease;
+}
+
+/* Ensure only one state is active at a time */
+.core-svg.listening.speaking,
+.core-svg.speaking.listening {
+  stroke: var(--accent) !important;
+  filter: none;
+}
+
+/* Theme-aware: override stroke via --accent when both classes present */
+.core-svg.listening[data-theme],
+.core-svg.speaking[data-theme] {
+  stroke: var(--accent) !important;
+}
+
+@keyframes bar-rise {
+  from { height: 0%; }
+  to { height: var(--bar-height); }
+}
+
+.waveform-bars {
+  display: flex;
+  flex-direction: row;
+  gap: 1px;
+  padding: 3px 0;
+}
+
+.waveform-bars .bar {
+  flex: 1;
+  border-radius: 2px 2px 0 0;
+  background: var(--accent);
+  animation: bar-rise 0.8s ease-out infinite;
+  display: block;
+}
+
+/* Staggered delays using :nth-child */
+.waveform-bars .bar:nth-child(1) { animation-delay: 0s; --bar-height: 4px; }
+.waveform-bars .bar:nth-child(2) { animation-delay: 0.05s; --bar-height: 8px; }
+.waveform-bars .bar:nth-child(3) { animation-delay: 0.1s; --bar-height: 6px; }
+.waveform-bars .bar:nth-child(4) { animation-delay: 0.15s; --bar-height: 10px; }
+.waveform-bars .bar:nth-child(5) { animation-delay: 0.2s; --bar-height: 5px; }
+.waveform-bars .bar:nth-child(6) { animation-delay: 0.25s; --bar-height: 9px; }
+.waveform-bars .bar:nth-child(7) { animation-delay: 0.3s; --bar-height: 7px; }
+.waveform-bars .bar:nth-child(8) { animation-delay: 0.35s; --bar-height: 11px; }
+.waveform-bars .bar:nth-child(9) { animation-delay: 0.4s; --bar-height: 5px; }
+.waveform-bars .bar:nth-child(10) { animation-delay: 0.45s; --bar-height: 8px; }
+.waveform-bars .bar:nth-child(11) { animation-delay: 0.5s; --bar-height: 6px; }
+.waveform-bars .bar:nth-child(12) { animation-delay: 0.55s; --bar-height: 9px; }
+.waveform-bars .bar:nth-child(13) { animation-delay: 0.6s; --bar-height: 7px; }
+.waveform-bars .bar:nth-child(14) { animation-delay: 0.65s; --bar-height: 10px; }
+.waveform-bars .bar:nth-child(15) { animation-delay: 0.7s; --bar-height: 5px; }
+.waveform-bars .bar:nth-child(16) { animation-delay: 0.75s; --bar-height: 8px; }
+.waveform-bars .bar:nth-child(17) { animation-delay: 0.8s; --bar-height: 12px; }
+.waveform-bars .bar:nth-child(18) { animation-delay: 0.85s; --bar-height: 5px; }
+.waveform-bars .bar:nth-child(19) { animation-delay: 0.9s; --bar-height: 9px; }
+.waveform-bars .bar:nth-child(20) { animation-delay: 0.95s; --bar-height: 7px; }
+.waveform-bars .bar:nth-child(21) { animation-delay: 1.0s; --bar-height: 11px; }
+.waveform-bars .bar:nth-child(22) { animation-delay: 1.05s; --bar-height: 6px; }
+.waveform-bars .bar:nth-child(23) { animation-delay: 1.1s; --bar-height: 10px; }
+.waveform-bars .bar:nth-child(24) { animation-delay: 1.15s; --bar-height: 8px; }
+.waveform-bars .bar:nth-child(25) { animation-delay: 1.2s; --bar-height: 9px; }
+.waveform-bars .bar:nth-child(26) { animation-delay: 1.25s; --bar-height: 7px; }
+.waveform-bars .bar:nth-child(27) { animation-delay: 1.3s; --bar-height: 12px; }
+.waveform-bars .bar:nth-child(28) { animation-delay: 1.35s; --bar-height: 5px; }
+.waveform-bars .bar:nth-child(29) { animation-delay: 1.4s; --bar-height: 8px; }
+.waveform-bars .bar:nth-child(30) { animation-delay: 1.45s; --bar-height: 6px; }
+.waveform-bars .bar:nth-child(31) { animation-delay: 1.5s; --bar-height: 11px; }
+.waveform-bars .bar:nth-child(32) { animation-delay: 1.55s; --bar-height: 5px; }
+
+/* ================= LGPD BANNER ================= */
+#lgpd-banner {
+  position: fixed;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+  background: var(--bg-panel);
+  border: 1px solid var(--panel-border);
+  color: var(--text-dim);
+  padding: 8px 16px;
+  font-size: 0.66rem;
+  backdrop-filter: blur(4px);
+  border-radius: var(--radius);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  max-width: 960px;
+  width: calc(100% - 32px);
+}
+
+.lgpd-btn-accept,
+.lgpd-btn-customize {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px;
+  font-size: 0.66rem;
+  font-weight: 600;
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+  white-space: nowrap;
+}
+
+.lgpd-btn-accept {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+.lgpd-btn-accept:hover {
+  background: #00cccc;
+}
+
+.lgpd-btn-customize {
+  background: var(--bg-panel-solid);
+  color: var(--accent);
+  border: 1px solid var(--panel-border);
+}
+
+.lgpd-btn-customize:hover {
+  background: rgba(0, 229, 255, 0.2);
+}
+
+/* Respect prefers-reduced-motion for waveform */
+@media (prefers-reduced-motion: reduce) {
+  .waveform-bars .bar {
+    animation: none;
+    height: var(--bar-height, 4px) !important;
+  }
+}
+
+@media (max-width: 1100px) {
+  html, body { height: auto; overflow: visible; }
+  .hud-body { flex-direction: column; overflow: visible; }
+  .sidebar { width: 100%; flex: none; }
+  .main-content { grid-template-columns: 1fr; grid-template-rows: auto; }
+  #section-telemetry,
+  #section-chat,
+  #section-core,
+  #section-alerts,
+  #section-voice { grid-column: 1; grid-row: auto; }
+  #section-crm,
+  #section-solar { display: none; }
+}
+
+/* ================= ALERTAS & REDE ================= */
+.speedometer {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 8px;
+  align-items: center;
+}
+
+.speed-item {
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(0, 229, 255, 0.16);
+  border-radius: 4px;
+  padding: 4px 6px;
+  text-align: center;
+}
+
+.speed-item label {
+  display: block;
+  font-size: 0.56rem;
+  color: var(--text-dim);
+  text-transform: uppercase;
+}
+
+.speed-value {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--accent);
+  font-family: var(--mono);
+}
+
+#btn-test-speed {
+  grid-column: 1 / -1;
+  padding: 5px 8px;
+  font-size: 0.66rem;
+  font-weight: 600;
+  background: var(--accent-dim);
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.event-log {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.log-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+
+.tab {
+  flex: 1;
+  padding: 3px 4px;
+  font-size: 0.58rem;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(0, 229, 255, 0.2);
+  border-radius: 3px;
+  color: var(--text-dim);
+  cursor: pointer;
+}
+
+.tab.active {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-dim);
+}
+
+.log-entries {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  color: var(--text-dim);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.log-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 6px;
+  padding-top: 5px;
+  border-top: 1px solid rgba(0, 229, 255, 0.16);
+  font-size: 0.62rem;
+}
+
+#btn-clear-log,
+#btn-toggle-sound {
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--panel-border);
+  border-radius: 3px;
+  color: var(--text);
+  padding: 3px 7px;
+  font-size: 0.6rem;
+  cursor: pointer;
+}
+
+/* ================= VOICE AI PROFILE ================= */
+.interaction-mode {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+
+.mode-btn {
+  flex: 1;
+  padding: 4px 6px;
+  font-size: 0.62rem;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(0, 229, 255, 0.2);
+  border-radius: 4px;
+  color: var(--text-dim);
+  cursor: pointer;
+}
+
+.mode-btn.active {
+  background: var(--accent-dim);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.audio-indicator {
+  width: 26px;
+  height: 26px;
+  border-radius: 4px;
+  border: 1px solid var(--accent);
+  background: var(--accent-dim);
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.voice-profiles {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  margin-bottom: 6px;
+}
+
+.profile {
+  padding: 6px 4px;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(0, 229, 255, 0.22);
+  border-radius: 4px;
+  color: var(--text);
+  font-size: 0.62rem;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+}
+
+.profile.active {
+  background: var(--accent-dim);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.profile small {
+  display: block;
+  font-size: 0.54rem;
+  font-weight: 400;
+  color: var(--text-dim);
+  margin-top: 2px;
+}
+
+.voice-controls {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-bottom: 6px;
+  font-size: 0.6rem;
+}
+
+.control-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.control-row label {
+  color: var(--text-dim);
+}
+
+.control-row select,
+.control-row input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+.control-row select {
+  background: rgba(0, 0, 0, 0.35);
+  color: var(--text);
+  border: 1px solid var(--panel-border);
+  border-radius: 3px;
+  padding: 2px 4px;
+  font-size: 0.6rem;
+}
+
+.command-history {
+  margin-top: auto;
+  font-size: 0.6rem;
+  color: var(--text-dim);
+  border-top: 1px solid rgba(0, 229, 255, 0.16);
+  padding-top: 5px;
+  overflow-y: auto;
+}
+
+/* Voice command history 2-col grid */
+.cmd-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 12px;
+  font-size: 0.68rem;
+  line-height: 1.6;
+}
+
+/* Keep existing shortcuts styling but move below command history */
+.shortcuts {
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(0, 229, 255, 0.16);
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 0.58rem;
+}
+
+/* === FUNIL META ADS MODEL === */
+.funnel-modal {
+  display: none;
+  margin-top: 20px;
+  padding: 20px;
+  background: var(--bg-panel);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius);
+  color: var(--text);
+  max-width: 320px;
+  width: 100%;
+  font-size: 0.7rem;
+}
+
+.funnel-modal.visible {
+  display: block;
+  animation: fadeIn 0.3s ease-out;
+}
+
+.funnel-modal h3 {
+  font-size: 0.85rem;
+  color: var(--accent);
+  margin-bottom: 16px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--panel-border);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.funnel-steps {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.funnel-step {
+  flex: 1 0 32px;
+  min-width: 32px;
+  text-align: center;
+  color: var(--text-dim);
+  font-weight: 600;
+  transition: color 0.3s ease;
+}
+
+.funnel-step.active {
+  color: var(--accent);
+}
+
+.funnel-step.completed {
+  color: var(--success);
+}
+
+.funnel-step .step-number {
+  display: block;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--panel-border);
+  border-radius: 50%;
+  margin: 0 auto 4px;
+  font-size: 0.7rem;
+  line-height: 26px;
+  background: var(--bg-panel-solid);
+  transition: border-color 0.3s ease, background 0.3s ease;
+}
+
+.funnel-step.active .step-number {
+  border-color: var(--accent);
+  background: var(--accent-dim);
+  color: var(--bg);
+}
+
+.funnel-step.completed .step-number {
+  border-color: var(--success);
+  background: rgba(0, 245, 155, 0.1);
+  color: var(--success);
+}
+
+.funnel-step .step-label {
+  font-size: 0.56rem;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+/* CRM active state shows funnel */
+#section-crm.active .funnel-modal {
+  display: block;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* === FUNIL META ADS MODEL === */
+
+/* Keep existing shortcuts styling but move below command history */
+.shortcuts {
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(0, 229, 255, 0.16);
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 0.58rem;
+}
+
+/* ================= CHAT MENSAGEM BUBBLE ================= */
+.chat-message {
+  max-width: 80%;
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.chat-message.user {
+  align-self: flex-end;
+  background: rgba(0, 120, 215, 0.28);
+  border: 1px solid rgba(0, 120, 215, 0.4);
+  color: var(--text);
+  margin-left: 8px;
+}
+
+.chat-message.hermes {
+  align-self: flex-start;
+  background: rgba(8, 20, 38, 0.85);
+  border: 1px solid rgba(0, 229, 255, 0.3);
+  color: var(--text);
+  margin-right: 8px;
+}
+
+/* Chat input SVGs */
+.chat-svg-icon {
+  width: 14px;
+  height: 14px;
+  display: inline-block;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.chat-svg-icon.microphone::before {
+  content: '';
+  background: url('data:image/svg+xml;charset=UTF-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="%2300e5ff" d="M12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12 6.477 2 12 2ZM12 4l-2 8 8 2-8 2ZM8.354 5.646l5.656 5.646-1.414 1.416L8.707 12l5.094 5.094-1.414 1.416L7.354 15.646l5.656-5.656-1.415-1.414L8.707 12l-1.394-1.395 5.094-5.095L8.354 5.646Z"/></svg>') no-repeat center/contain;
+  margin-right: 4px;
+}
+.chat-svg-icon.microphone:hover::before {
+  filter: brightness(1.3);
+}
+.chat-svg-icon.airplane::before {
+  content: '';
+  background: url('data:image/svg+xml;charset=UTF-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="%2300e5ff" d="M8 11l5.3-5.3a1 1 0 0 1 1.42 1.42L13 9.42l-5.3 5.3a1 1 0 0 1-1.42-1.42L11 10.58l-5.3-5.3a1 1 0 0 1 1.42-1.42L7 9l5.3 5.3Z"/></svg>') no-repeat center/contain;
+  margin-left: 4px;
+}
+.chat-svg-icon.airplane:hover::before {
+  filter: brightness(1.3);
+}
+
+.chat-message.hermes .hermes-label {
+  display: inline-block;
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+
+/* Microphone icon in chat input */
+.chat-input input {
+  flex: 1;
+  padding: 7px 10px 7px 32px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--panel-border);
+  border-radius: 4px;
+  color: var(--text);
+  font-size: 0.72rem;
+  outline: none;
+}
+
+.chat-input input::before {
+  content: "";
+  position: absolute;
+  left: 10x;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='#00e5ff' stroke-width='1.5'><circle cx='12' cy='12' r='5'/><line x1='12' y1='1' x2='12' y2='3'/><line x1='12' y1='21' x2='12' y2='23'/></svg>") no-repeat center/12px;
+  pointer-events: none;
+}
+
+/* Paper plane send button icon */
+.chat-input button {
+  padding: 0 10px;
+  background: var(--accent-dim);
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  color: var(--accent);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.chat-input button span {
+  width: 14px;
+  height: 14px;
+  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='#00e5ff' stroke-width='1.5'><path d='M5 12h4l8 8L5 20z'/><path d='M15 5h4l8 8L15 20z'/></svg>") no-repeat center/8px;
+}
+
+/* ================= RODAPÉ ================= */
+
+.shortcuts {
+  margin-top: 4px;
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 0.58rem;
+}
+
+/* ================= RODAPÉ ================= */
+.hud-footer {
+  position: relative;
+  z-index: 10;
+  height: 24px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.6rem;
+  color: var(--text-dim);
+  background: rgba(5, 13, 26, 0.92);
+  border-top: 1px solid var(--panel-border);
+}
+
+/* ================= ANIMAÇÕES DE ENTRADA ================= */
+.quad,
+.chat-quad,
+.core-quad,
+.alerts-quad,
+.voice-profile-quad,
+.crm-quad,
+.solar-quad {
+  opacity: 0;
+  animation: fadeInPanel 0.5s ease-out forwards;
+}
+
+.quad:nth-child(1) { animation-delay: 0s; }
+.quad:nth-child(2) { animation-delay: 0.1s; }
+.quad:nth-child(3) { animation-delay: 0.2s; }
+.quad:nth-child(4) { animation-delay: 0.3s; }
+.quad:nth-child(5) { animation-delay: 0.4s; }
+.quad:nth-child(6) { animation-delay: 0.5s; }
+.quad:nth-child(7) { animation-delay: 0.6s; }
+.quad:nth-child(8) { animation-delay: 0.7s; }
+.quad:nth-child(9) { animation-delay: 0.8s; }
+
+@keyframes fadeInPanel {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ================= RESPONSIVO ================= */
+@media (max-width: 1100px) {
+  html, body { height: auto; overflow: visible; }
+  .hud-body { flex-direction: column; overflow: visible; }
+  .sidebar { width: 100%; flex: none; }
+  .main-content { grid-template-columns: 1fr; grid-template-rows: auto; }
+  #section-telemetry,
+  #section-chat,
+  #section-core,
+  #section-alerts,
+  #section-voice { grid-column: 1; grid-row: auto; }
+}
+/* === FIX FINAL: CENTRALIZAR ANÉIS SVG === */
+.core-svg circle,
+.core-svg line,
+.core-svg g {
+  transform-origin: 150px 150px !important;
+  transform-box: view-box !important;
+}
+
+/* === FIX FINAL: BARRAS DA WAVEFORM VISÍVEIS === */
+.waveform,
+.waveform-bars {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  width: 100%;
+  height: 36px;
+}
+
+.waveform .bar,
+.waveform-bars .bar {
+  display: inline-block !important;
+  width: 3px !important;
+  min-height: 6px !important;
+  background: var(--accent, #00e5ff) !important;
+  border-radius: 2px;
+  animation: wave-bar 1.1s ease-in-out infinite;
+}
+
+@keyframes wave-bar {
+  0%, 100% { height: 22%; opacity: 0.65; }
+  50% { height: 86%; opacity: 1; }
+}
+
+/* === FIX FINAL: BOTÕES LGPD ESTILO HUD === */
+#lgpd-accept,
+#lgpd-customize {
+  padding: 4px 10px;
+  font-size: 0.65rem;
+  font-weight: 600;
+  border-radius: 4px;
+  cursor: pointer;
+  border: 1px solid var(--accent, #00e5ff);
+}
+
+#lgpd-accept {
+  background: var(--accent, #00e5ff);
+  color: #031018;
+}
+
+#lgpd-customize {
+  background: rgba(0, 0, 0, 0.35);
+  color: var(--accent, #00e5ff);
+}
+
+/* === FIX FINAL: CORTE DE LINHA TRACEJADA E ESTILO DE BARRAS === */
+#section-core,
+.core-visual,
+.core-svg {
+  overflow: hidden !important;
+}
+
+.core-svg {
+  width: 100% !important;
+  height: 100% !important;
+  display: block !important;
+}
+
+#waveform {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  width: 82% !important;
+  height: 36px !important;
+  overflow: hidden !important;
+}
+
+#waveform .bar {
+  display: inline-block !important;
+  width: 3px !important;
+  height: 20px !important;
+  background: var(--accent, #00e5ff) !important;
+  border-radius: 2px !important;
+  animation: wave-bar 1.1s ease-in-out infinite !important;
+}
+
+/* === FIX DIREÇÃO WAVEFORM: barras lado a lado === */
+#waveform .waveform-bars {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+#waveform .waveform-bars .bar {
+  display: block !important;
+  flex: 0 0 3px !important;
+  width: 3px !important;
+  min-height: 6px !important;
+  background: var(--accent, #00e5ff) !important;
+  border-radius: 2px !important;
+  animation: wave-bar 1.1s ease-in-out infinite !important;
+}.core-visual {
+  overflow: hidden;
+}
+
+.core-svg {
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+}.waveform-bars {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.waveform-bars .bar {
+  display: block !important;
+  flex: 0 0 3px !important;
+  width: 3px !important;
+  min-height: 6px !important;
+  background: var(--accent, #00e5ff) !important;
+  border-radius: 2px !important;
+  animation: wave-bar 1.1s ease-in-out infinite !important;
+}.waveform-bars {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.waveform-bars .bar {
+  display: block !important;
+  flex: 0 0 3px !important;
+  width: 3px !important;
+  min-height: 6px !important;
+  background: var(--accent, #00e5ff) !important;
+  border-radius: 2px !important;
+  animation: wave-bar 1.1s ease-in-out infinite !important;
+}
+:root {
+  --bg: #050a14;
+  --panel: rgba(12, 26, 44, 0.6);
+  --panel-border: rgba(40, 90, 140, 0.35);
+  --accent: #00f3ff;
+  --accent-dim: rgba(0, 243, 255, 0.15);
+  --text: #e3f2ff;
+  --text-dim: #8fb0d6;
+  --success: #00ff88;
+  --warn: #ffd200;
+  --danger: #ff3366;
+}
+
+body { color-scheme: dark; }
+
+/* Light mode overrides for WCAG AA contrast (4.5:1) */
+body:not(.dark-mode) {
+  --bg: #f0f4f8;
+  --panel: rgba(240, 244, 248, 0.8);
+  --panel-border: rgba(100, 140, 180, 0.4);
+  --accent: #0066cc;
+  --accent-dim: rgba(0, 102, 204, 0.15);
+  --text: #1a1a2e;
+  --text-dim: #4a4a6a;
+  --success: #00a36c;
+  --warn: #c49a00;
+  --danger: #cc0033;
+}
+</style>
 </head>
-<body>
-    <aside class="sidebar"><h1>JARVIS HUD</h1><p>Status: AI Local Ativa</p></aside>
-    <main class="grid">
-        <section class="quad"><h2>Telemetry</h2><p>IA Local: Qwen 2.5</p></section>
-        <section class="quad"><h2>Reactor</h2><p>Core Stable</p></section>
-        <section class="quad"><h2>Solar</h2><p>4.8 kW</p></section>
-        <section class="quad"><h2>CRM</h2><p>Leads: 0</p></section>
+<body data-theme="navy" data-color-scheme="dark" class="dark-mode" lang="pt-BR">
+  <header class="hud-header">
+    <div class="brand">
+      <div class="orb"></div>
+      <h1>HERMES <span class="sep">//</span> JARVIS HUD</h1>
+      <div class="status-pill">SSL: ENCRYPTED • LGPD COMPLIANT (OPT-IN ACTIVE)</div>
+    </div>
+    <div class="center-widgets">
+      <div class="weather-widget" id="weather-widget">
+        <div class="weather-location">Peruíbe, SP</div>
+        <div class="weather-temp">--°C</div>
+        <div class="weather-condition">--</div>
+        <div class="weather-feels">Sensação: --°C</div>
+        <div class="weather-updated">Atualizado: --:--</div>
+      </div>
+      <div class="calendar-widget" id="calendar-widget">16/12/2026</div>
+    </div>
+    <div class="right-controls">
+      <div class="pill os-monitor">OS MONITOR: SECURE</div>
+      <div class="pill voice-ready">VOICE: READY</div>
+      <div class="theme-switcher">
+        <button class="theme-btn" data-theme="navy">Navy</button>
+        <button class="theme-btn" data-theme="emerald">Emerald</button>
+        <button class="theme-btn" data-theme="cyan">Cyan</button>
+        <button class="theme-btn" data-theme="amethyst">Amethyst</button>
+        <button class="theme-btn toggle-dark" data-scheme="dark">Dark</button>
+        <button class="theme-btn toggle-dark" data-scheme="light">Light</button>
+      </div>
+      <div class="clock" id="clock">14:12:35 UTC-3</div>
+      <div class="status-badge online" id="status-badge">ONLINE</div>
+    </div>
+  </header>
+
+  <div class="hud-body">
+    <aside class="sidebar">
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-section="dashboard"><span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#00e5ff" stroke-width="1.5"><rect x="3" y="11" width="18" height="11" rx="2" rx2="2"/><line x1="7" y1="4" x2="7" y2="20"/><line x1="17" y1="4" x2="17" y2="20"/></svg></span>Dashboard</button>
+        <button class="nav-item" data-section="solar"><span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#00e5ff" stroke-width="1.5"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1.28" y1="1.28" x2="2.7" y2="2.7"/><line x1="16.72" y1="16.72" x2="18.14" y2="18.14"/></svg></span>Solar <span class="shortcut">Ctrl+1</span></button>
+        <div class="nav-sub" data-section="solar-realtime">↳ Produção Real-Time</div>
+        <button class="nav-item" data-section="crm"><span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#00e5ff" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/></svg></span>CRM / Leads <span class="shortcut">Ctrl+2</span></button>
+        <div class="nav-sub" data-section="crm-funnel">↳ Funil Meta Ads (contador)</div>
+        <button class="nav-item" data-section="voice"><span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#00e5ff" stroke-width="1.5"><path d="M21 16V8a2 2 0 0 0-1-1.73l-4-4a2 2 0 0 0-2 0l-4 4A2 2 0 0 0 7 16a2 2 0 0 0 2 1.73l4 4a2 2 0 0 0 2-1.73l-4-4a2 2 0 0 0-2-2l4-4a2 2 0 0 0 0-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z"/><circle cx="12" cy="12" r="3"/></svg></span>Diagnóstico / Voice AI <span class="shortcut">Ctrl+3</span></button>
+        <button class="nav-item" data-section="settings"><span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#00e5ff" stroke-width="1.5"><rect x="3" y="11" width="18" height="11" rx="2" rx2="2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg></span>Configurações</button>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="offline-fallback" id="offline-indicator">Offline Fallback: Ready</div>
+        <button id="btn-export">Exportar Dados (JSON/CSV)</button>
+        <button id="btn-lgpd">Preferências LGPD</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <section class="quad telemetry-quad" id="section-telemetry">
+        <h2>Telemetry & OS Health • Windows Monitor</h2>
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-label"><span class="metric-icon"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#00e5ff" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/></svg></span>CPU</div>
+            <div class="metric-value" id="val-cpu">42%</div>
+            <div class="metric-sub">Normal</div>
+            <div class="progress-bar"><div class="progress-fill" style="width:42%"></div></div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label"><span class="metric-icon"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#00e5ff" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/></svg></span>RAM</div>
+            <div class="metric-value" id="val-ram">58%</div>
+            <div class="metric-sub">8.2 GB / 16 GB</div>
+            <div class="progress-bar"><div class="progress-fill" style="width:58%"></div></div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label"><span class="metric-icon"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#00e5ff" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/></svg></span>GPU</div>
+            <div class="metric-value" id="val-gpu">31%</div>
+            <div class="metric-sub">Temp: 64°C</div>
+            <div class="progress-bar"><div class="progress-fill" style="width:31%"></div></div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label"><span class="metric-icon"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#00e5ff" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/></svg></span>DISK</div>
+            <div class="metric-value" id="val-disk">18%</div>
+            <div class="metric-sub">Read/Write: 45 Mb/s</div>
+            <div class="progress-bar"><div class="progress-fill" style="width:18%"></div></div>
+          </div>
+        </div>
+        <div class="tech-log">
+          <div class="log-entry" id="tech-log-1">[14:12:10] Telemetry active</div>
+          <div class="log-entry" id="tech-log-2">[14:12:28] Hardware stable (Normal load)</div>
+          <div class="log-entry" id="tech-log-3">[14:12:32] Voice engine synced</div>
+        </div>
+      </section>
+
+      <section class="quad chat-quad" id="section-chat">
+        <div class="chat-header">HERMES AI CHAT</div>
+        <div class="chat-messages" id="chat-messages">
+          <!-- Initial visual example messages -->
+          <div class="chat-message hermes">
+            <div class="hermes-label">HERMES AI</div>
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <span style="font-size: 0.6rem; color: var(--text-dim);">2.4 kW · 85% produção</span>
+            </div>
+          </div>
+          <div class="chat-message user">
+            <span style="font-size: 0.6rem; color: var(--text-dim);">Telemetria Windows 11 · 31% CPU · 64°C</span>
+          </div>
+        </div>
+        <div class="chat-input">
+          <input type="text" id="chat-input" placeholder="Pergunte algo ao HERMES..." />
+          <span class="chat-svg-icon microphone" title="Entrada por voz" aria-label="Microfone"></span>
+          <button id="btn-send"><span class="chat-svg-icon airplane">▶</span></button>
+          <button id="btn-voice" title="Entrada por voz">🎤</button>
+        </div>
+      </section>
+
+      <section class="quad core-quad" id="section-core">
+        <div class="core-container">
+          <div class="core-visual" id="core-visual">
+            <img id="core-image" src="assets/images/core-jarvis.png" alt="Núcleo de voz" style="display:none;" onerror="this.style.display='none'; document.getElementById('core-fallback').style.display='flex';" />
+            <svg class="core-svg core-orbital core-orbital-pro core-hyper-v2" viewBox="0 0 420 360" aria-hidden="true">
+              <defs>
+                <!-- Intense multi-layer solar plasma core -->
+                <radialGradient id="hyperAmberCore" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#fffdf5" stop-opacity="1" />
+                  <stop offset="22%" stop-color="#ffd56b" stop-opacity="1" />
+                  <stop offset="48%" stop-color="#ff7b00" stop-opacity="0.92" />
+                  <stop offset="76%" stop-color="#d93800" stop-opacity="0.52" />
+                  <stop offset="100%" stop-color="#661200" stop-opacity="0" />
+                </radialGradient>
+                <!-- Outer volumetric cyan energy halo -->
+                <radialGradient id="hyperCyanAura" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#00e5ff" stop-opacity="0.32" />
+                  <stop offset="42%" stop-color="#009ec2" stop-opacity="0.16" />
+                  <stop offset="72%" stop-color="#004e66" stop-opacity="0.06" />
+                  <stop offset="100%" stop-color="#00e5ff" stop-opacity="0" />
+                </radialGradient>
+                <!-- Hot amber bloom behind the plasma core -->
+                <radialGradient id="hyperAmberAura" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#ff8c00" stop-opacity="0.48" />
+                  <stop offset="48%" stop-color="#ff4800" stop-opacity="0.18" />
+                  <stop offset="100%" stop-color="#ff2200" stop-opacity="0" />
+                </radialGradient>
+                <!-- Cyan lens flare gradient -->
+                <radialGradient id="nodeFlareCyan" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#e8ffff" stop-opacity="1" />
+                  <stop offset="35%" stop-color="#00e5ff" stop-opacity="0.9" />
+                  <stop offset="100%" stop-color="#00e5ff" stop-opacity="0" />
+                </radialGradient>
+                <!-- Amber lens flare gradient -->
+                <radialGradient id="nodeFlareAmber" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#fff8e0" stop-opacity="1" />
+                  <stop offset="35%" stop-color="#ffb300" stop-opacity="0.9" />
+                  <stop offset="100%" stop-color="#ff5500" stop-opacity="0" />
+                </radialGradient>
+                <filter id="glowAmber" x="-60%" y="-60%" width="220%" height="220%">
+                  <feGaussianBlur stdDeviation="6.5" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+                <filter id="glowCyan" x="-50%" y="-50%" width="200%" height="200%">
+                  <feGaussianBlur stdDeviation="3.2" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+                <filter id="glowStrong" x="-70%" y="-70%" width="240%" height="240%">
+                  <feGaussianBlur stdDeviation="10" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              </defs>
+
+              <!-- Volumetric background auras -->
+              <circle class="core-aura" cx="210" cy="180" r="168" fill="url(#hyperCyanAura)" />
+              <circle class="core-amber-aura" cx="210" cy="180" r="102" fill="url(#hyperAmberAura)" />
+
+              <!-- Outer HUD frame corners & side tactical brackets -->
+              <g class="hud-brackets" opacity="0.82">
+                <!-- Outer panel reticle corners -->
+                <path d="M18 32 L18 18 L32 18" fill="none" stroke="#00e5ff" stroke-width="1.2" opacity="0.45" />
+                <path d="M402 32 L402 18 L388 18" fill="none" stroke="#00e5ff" stroke-width="1.2" opacity="0.45" />
+                <path d="M18 328 L18 342 L32 342" fill="none" stroke="#00e5ff" stroke-width="1.2" opacity="0.45" />
+                <path d="M402 328 L402 342 L388 342" fill="none" stroke="#00e5ff" stroke-width="1.2" opacity="0.45" />
+
+                <!-- Left tactical bracket + satellite -->
+                <path d="M26 154 L14 154 L14 206 L26 206" fill="none" stroke="#00e5ff" stroke-width="1.6" />
+                <line x1="26" y1="180" x2="66" y2="180" stroke="#00e5ff" stroke-width="1" stroke-dasharray="3 3" opacity="0.72" />
+                <circle class="flare-circle" cx="38" cy="180" r="10" fill="url(#nodeFlareCyan)" />
+                <circle class="orbit-marker node-cyan" cx="38" cy="180" r="3" fill="#e8ffff" />
+                <circle cx="38" cy="180" r="12" fill="none" stroke="#00e5ff" stroke-width="0.9" stroke-dasharray="6 4" opacity="0.7" />
+
+                <!-- Right tactical bracket + satellite -->
+                <path d="M394 154 L406 154 L406 206 L394 206" fill="none" stroke="#00e5ff" stroke-width="1.6" />
+                <line x1="354" y1="180" x2="394" y2="180" stroke="#00e5ff" stroke-width="1" stroke-dasharray="3 3" opacity="0.72" />
+                <circle class="flare-circle" cx="382" cy="180" r="10" fill="url(#nodeFlareAmber)" />
+                <circle class="orbit-marker node-amber" cx="382" cy="180" r="3" fill="#fff8e0" />
+                <circle cx="382" cy="180" r="12" fill="none" stroke="#ffb300" stroke-width="0.9" stroke-dasharray="6 4" opacity="0.75" />
+
+                <!-- Diagonal satellite links -->
+                <circle cx="68" cy="54" r="5" fill="none" stroke="#00e5ff" stroke-width="1" opacity="0.6" />
+                <circle cx="68" cy="54" r="1.8" fill="#00e5ff" opacity="0.85" />
+                <line x1="72" y1="58" x2="112" y2="92" stroke="#00e5ff" stroke-width="0.7" opacity="0.45" />
+                <circle cx="352" cy="306" r="5" fill="none" stroke="#ffb300" stroke-width="1" opacity="0.6" />
+                <circle cx="352" cy="306" r="1.8" fill="#ffb300" opacity="0.85" />
+                <line x1="348" y1="302" x2="308" y2="268" stroke="#ffb300" stroke-width="0.7" opacity="0.45" />
+              </g>
+
+              <!-- Outer calibrated HUD bezel + degree markings (slow clockwise) -->
+              <g class="outer-rings">
+                <circle cx="210" cy="180" r="142" fill="none" stroke="#00e5ff" stroke-width="0.9" stroke-dasharray="2 7" opacity="0.62" />
+                <circle cx="210" cy="180" r="134" fill="none" stroke="#00e5ff" stroke-width="2.2" stroke-dasharray="56 16 12 16 4 16" opacity="0.92" filter="url(#glowCyan)" />
+                <circle cx="210" cy="180" r="123" fill="none" stroke="#00e5ff" stroke-width="1" stroke-dasharray="16 6 4 6" opacity="0.52" />
+                <circle cx="210" cy="180" r="115" fill="none" stroke="#ffb300" stroke-width="1.2" stroke-dasharray="14 64" opacity="0.65" />
+                <!-- Compass ticks -->
+                <g class="hud-ticks" stroke="#00e5ff" stroke-width="1.5" opacity="0.9">
+                  <line x1="210" y1="34" x2="210" y2="48" />
+                  <line x1="210" y1="312" x2="210" y2="326" />
+                  <line x1="64" y1="180" x2="78" y2="180" />
+                  <line x1="342" y1="180" x2="356" y2="180" />
+                  <line x1="108" y1="78" x2="118" y2="88" />
+                  <line x1="312" y1="282" x2="302" y2="272" />
+                  <line x1="312" y1="78" x2="302" y2="88" />
+                  <line x1="108" y1="282" x2="118" y2="272" />
+                </g>
+                <!-- Degree labels -->
+                <g class="hud-degree-labels" fill="#8be8ff" font-family="Consolas, monospace" font-size="8" text-anchor="middle" opacity="0.72">
+                  <text x="210" y="29">000°</text>
+                  <text x="366" y="183">090°</text>
+                  <text x="210" y="337">180°</text>
+                  <text x="54" y="183">270°</text>
+                </g>
+              </g>
+
+              <!-- 3D Orbital Plane 1 (-35 deg) with glowing lens-flare nodes -->
+              <g class="orbit-plane-1" transform="rotate(-35 210 180)">
+                <ellipse cx="210" cy="180" rx="164" ry="52" fill="none" stroke="#00e5ff" stroke-width="1.5" opacity="0.7" filter="url(#glowCyan)" />
+                <ellipse cx="210" cy="180" rx="164" ry="52" fill="none" stroke="#00e5ff" stroke-width="3" stroke-dasharray="52 290" opacity="0.98" class="orbit-arc-1" />
+                <circle class="flare-circle" cx="374" cy="180" r="14" fill="url(#nodeFlareAmber)" />
+                <circle class="orbit-marker node-amber" cx="374" cy="180" r="4.5" fill="#fff8e0" />
+                <circle class="flare-circle" cx="46" cy="180" r="11" fill="url(#nodeFlareCyan)" />
+                <circle class="orbit-marker node-cyan" cx="46" cy="180" r="3.5" fill="#e8ffff" />
+              </g>
+
+              <!-- 3D Orbital Plane 2 (+25 deg) -->
+              <g class="orbit-plane-2" transform="rotate(25 210 180)">
+                <ellipse cx="210" cy="180" rx="154" ry="44" fill="none" stroke="#00e5ff" stroke-width="1.2" opacity="0.5" stroke-dasharray="10 6" />
+                <ellipse cx="210" cy="180" rx="154" ry="44" fill="none" stroke="#ffb300" stroke-width="2.5" stroke-dasharray="38 270" opacity="0.92" class="orbit-arc-2" />
+                <circle class="flare-circle" cx="210" cy="136" r="11" fill="url(#nodeFlareCyan)" />
+                <circle class="orbit-marker node-cyan" cx="210" cy="136" r="3.2" fill="#e8ffff" />
+              </g>
+
+              <!-- 3D Orbital Plane 3 (-66 deg) -->
+              <g class="orbit-plane-3" transform="rotate(-66 210 180)">
+                <ellipse cx="210" cy="180" rx="146" ry="38" fill="none" stroke="#ff9900" stroke-width="1.1" opacity="0.45" stroke-dasharray="6 8" />
+                <ellipse cx="210" cy="180" rx="146" ry="38" fill="none" stroke="#00e5ff" stroke-width="2.2" stroke-dasharray="26 220" opacity="0.88" class="orbit-arc-3" />
+                <circle class="flare-circle" cx="64" cy="180" r="11" fill="url(#nodeFlareAmber)" />
+                <circle class="orbit-marker node-amber" cx="64" cy="180" r="3" fill="#fff8e0" />
+              </g>
+
+              <!-- Middle segmented tactical ring (counter-clockwise) -->
+              <g class="middle-rings">
+                <circle cx="210" cy="180" r="102" fill="none" stroke="#00e5ff" stroke-width="2" stroke-dasharray="34 12 6 12" opacity="0.88" />
+                <circle cx="210" cy="180" r="89" fill="none" stroke="#ff9900" stroke-width="1.8" stroke-dasharray="26 30" opacity="0.82" filter="url(#glowAmber)" />
+                <circle cx="210" cy="180" r="78" fill="none" stroke="#00e5ff" stroke-width="1" stroke-dasharray="4 6" opacity="0.62" />
+              </g>
+
+              <!-- Inner high-speed turbine ring (clockwise) -->
+              <g class="inner-rings">
+                <circle cx="210" cy="180" r="66" fill="none" stroke="#ffb300" stroke-width="2.8" stroke-dasharray="26 10 8 10" opacity="0.98" filter="url(#glowAmber)" />
+                <circle cx="210" cy="180" r="54" fill="none" stroke="#00e5ff" stroke-width="1.4" stroke-dasharray="10 6" opacity="0.88" />
+              </g>
+
+              <!-- Breathing pulse ring -->
+              <circle class="pulse-ring" cx="210" cy="180" r="46" fill="none" stroke="#ff9900" stroke-width="2" opacity="0.78" />
+
+              <!-- Glowing Incandescent Solar Plasma Core -->
+              <circle class="core-glow-bg" cx="210" cy="180" r="56" fill="url(#hyperAmberCore)" filter="url(#glowStrong)" />
+              <circle class="core-center" cx="210" cy="180" r="36" fill="url(#hyperAmberCore)" filter="url(#glowAmber)" />
+              <circle class="core-ring-hot" cx="210" cy="180" r="39" fill="none" stroke="#ffe7b3" stroke-width="2.4" opacity="0.98" filter="url(#glowAmber)" />
+              <circle class="core-ring-inner" cx="210" cy="180" r="24" fill="none" stroke="#fff7df" stroke-width="1.2" stroke-dasharray="8 5" opacity="0.88" />
+              <circle class="core-hot-dot" cx="210" cy="180" r="9" fill="#fffdf5" opacity="0.95" filter="url(#glowAmber)" />
+
+              <!-- Tactical pointer needle inside core -->
+              <g class="core-needle">
+                <line x1="210" y1="180" x2="210" y2="128" stroke="#fff8e0" stroke-width="2.4" stroke-linecap="round" opacity="0.98" filter="url(#glowAmber)" />
+                <polygon points="210,122 206,132 214,132" fill="#fff8e0" />
+                <circle cx="210" cy="180" r="4.5" fill="#fffdf5" />
+              </g>
+
+              <!-- Outer precision crosshair -->
+              <g class="crosshair" stroke="#00e5ff" stroke-width="1" opacity="0.52">
+                <line x1="210" y1="14" x2="210" y2="54" />
+                <line x1="210" y1="306" x2="210" y2="346" />
+                <line x1="28" y1="180" x2="68" y2="180" />
+                <line x1="352" y1="180" x2="392" y2="180" />
+              </g>
+            </svg>
+            <div id="core-fallback" class="core-fallback" style="display:none;">JARVIS</div>
+          </div>
+          <div class="waveform-title">HERMES AI • LISTENING • JARVIS PROFILE (TACTICAL)</div>
+          <div class="waveform" id="waveform" aria-live="polite" aria-atomic="true">
+            <div class="waveform-bars">
+              <span class="bar" style="animation-delay: 0s; height: 4px;"></span>
+              <span class="bar" style="animation-delay: 0.05s; height: 8px;"></span>
+              <span class="bar" style="animation-delay: 0.1s; height: 6px;"></span>
+              <span class="bar" style="animation-delay: 0.15s; height: 10px;"></span>
+              <span class="bar" style="animation-delay: 0.2s; height: 5px;"></span>
+              <span class="bar" style="animation-delay: 0.25s; height: 9px;"></span>
+              <span class="bar" style="animation-delay: 0.3s; height: 7px;"></span>
+              <span class="bar" style="animation-delay: 0.35s; height: 11px;"></span>
+              <span class="bar" style="animation-delay: 0.4s; height: 5px;"></span>
+              <span class="bar" style="animation-delay: 0.45s; height: 8px;"></span>
+              <span class="bar" style="animation-delay: 0.5s; height: 6px;"></span>
+              <span class="bar" style="animation-delay: 0.55s; height: 9px;"></span>
+              <span class="bar" style="animation-delay: 0.6s; height: 7px;"></span>
+              <span class="bar" style="animation-delay: 0.65s; height: 10px;"></span>
+              <span class="bar" style="animation-delay: 0.7s; height: 5px;"></span>
+              <span class="bar" style="animation-delay: 0.75s; height: 8px;"></span>
+              <span class="bar" style="animation-delay: 0.8s; height: 12px;"></span>
+              <span class="bar" style="animation-delay: 0.85s; height: 5px;"></span>
+              <span class="bar" style="animation-delay: 0.9s; height: 9px;"></span>
+              <span class="bar" style="animation-delay: 0.95s; height: 7px;"></span>
+              <span class="bar" style="animation-delay: 1.0s; height: 11px;"></span>
+              <span class="bar" style="animation-delay: 1.05s; height: 6px;"></span>
+              <span class="bar" style="animation-delay: 1.1s; height: 10px;"></span>
+              <span class="bar" style="animation-delay: 1.15s; height: 8px;"></span>
+              <span class="bar" style="animation-delay: 1.2s; height: 9px;"></span>
+              <span class="bar" style="animation-delay: 1.25s; height: 7px;"></span>
+              <span class="bar" style="animation-delay: 1.3s; height: 12px;"></span>
+              <span class="bar" style="animation-delay: 1.35s; height: 5px;"></span>
+              <span class="bar" style="animation-delay: 1.4s; height: 8px;"></span>
+              <span class="bar" style="animation-delay: 1.45s; height: 6px;"></span>
+              <span class="bar" style="animation-delay: 1.5s; height: 11px;"></span>
+            </div>
+          </div>
+          <div class="last-command" id="last-command">Command: "Show solar production & telemetry"</div>
+        </div>
+      </section>
+
+      <section class="quad alerts-quad" id="section-alerts">
+        <h2>Alerta de Sistema • Monitor de Rede & Eventos</h2>
+        <div class="speedometer">
+          <div class="speed-item"><label>Download</label><div class="speed-value" id="val-download">342.8 Mbps</div></div>
+          <div class="speed-item"><label>Upload</label><div class="speed-value" id="val-upload">124.5 Mbps</div></div>
+          <div class="speed-item"><label>Ping</label><div class="speed-value" id="val-ping">14 ms</div></div>
+          <div class="speed-item status-badge" id="net-status"><span style="background: rgba(0, 245, 155, 0.2); color: var(--success); padding: 2px 6px; border-radius: 4px; font-size: 0.6rem;">ESTÁVEL</span></div>
+          <button id="btn-test-speed">Testar Velocidade</button>
+        </div>
+        <div class="event-log">
+          <div class="log-tabs">
+            <button class="tab active" data-filter="todos">Todos (12)</button>
+            <button class="tab" data-filter="criticos">Críticos (0)</button>
+            <button class="tab" data-filter="avisos">Avisos (2)</button>
+            <button class="tab" data-filter="sistema">Sistema (10)</button>
+          </div>
+          <div class="log-entries" id="event-entries">
+            <!-- Alert lines with color-coded tags -->
+            <div class="log-entry">
+              <span style="color: var(--warn); font-weight: 700; text-transform: uppercase; font-size: 0.56rem; margin-right: 6px;">[AVISO]</span>
+              <span>Verificar conexão de rede - latency aumentado</span>
+            </div>
+            <div class="log-entry">
+              <span style="color: var(--accent); font-weight: 700; text-transform: uppercase; font-size: 0.56rem; margin-right: 6px;">[SISTEMA]</span>
+              <span>Atualização de telemetria concluída com sucesso</span>
+            </div>
+            <div class="log-entry">
+              <span style="color: var(--warn); font-weight: 700; text-transform: uppercase; font-size: 0.56rem; margin-right: 6px;">[AVISO]</span>
+              <span>Disco approaching threshold - 85% utilizado</span>
+            </div>
+            <div class="log-entry">
+              <span style="color: var(--accent); font-weight: 700; text-transform: uppercase; font-size: 0.56rem; margin-right: 6px;">[SISTEMA]</span>
+              <span>Voice AI profile sincronizado - JARVIS Tactical</span>
+            </div>
+            <div class="log-entry">
+              <span style="color: var(--danger); font-weight: 700; text-transform: uppercase; font-size: 0.56rem; margin-right: 6px;">[AVISO]</span>
+              <span>Consentimento LGPD pendente - revisar política</span>
+            </div>
+          </div>
+          <div class="log-controls">
+            <button id="btn-clear-log">Limpar Log</button>
+            <div class="sound-toggle">
+              Alertas Sonoros: <span id="sound-status">Ligado</span>
+              <button id="btn-toggle-sound">🔊</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="quad voice-profile-quad" id="section-voice">
+        <h2>Voice AI Profile & Settings</h2>
+        <div class="interaction-mode">
+          <button class="mode-btn">VOZ</button>
+          <button class="mode-btn">TEXTO</button>
+          <button class="mode-btn active">TEXTO & VOZ</button>
+          <button class="audio-indicator" id="audio-indicator" title="Áudio">🔊</button>
+        </div>
+        <div class="voice-profiles">
+          <button class="profile" data-profile="hal">HAL-9000 <small>Bass</small></button>
+          <button class="profile active" data-profile="jarvis">JARVIS <small>Tactical</small></button>
+          <button class="profile" data-profile="neutral">Neutral <small>Clear</small></button>
+          <button class="profile" data-profile="female">Female <small>Warm, Professional, Energetic</small></button>
+        </div>
+        <div class="voice-controls">
+          <div class="control-row"><label>Tone</label><select id="tone-select"><option>Warm / Energetic</option></select></div>
+          <div class="control-row"><label>Pitch</label><input type="range" min="0" max="2" step="0.1" value="1" id="pitch-range" /></div>
+          <div class="control-row"><label>Rate</label><input type="range" min="0.5" max="2" step="0.1" value="1" id="rate-range" /></div>
+        </div>
+        <div class="command-history">
+          <div class="cmd-list" id="cmd-list">
+            <div>1. Qual é a produção solar</div>
+            <div>2. acumulação de hoje?</div>
+            <div>3. A produção solar atual é de</div>
+            <div>4. Deseja analisar o relatório?</div>
+            <div>5. Quais as principais anomalias</div>
+            <div>6. telemetria no Windows?</div>
+            <div>9. Nenhuma anomalia crítica 88%</div>
+            <div>10. Nenhum command history</div>
+          </div>
+          <div class="shortcuts">Ctrl+1: Solar • Ctrl+2: CRM • Ctrl+3: Diagnostics</div>
+        </div>
+      </section>
+
+      <section class="quad crm-quad" id="section-crm">
+        <h2>CRM / Leads</h2>
+        <div class="crm-panel" id="crm-panel">
+          <div class="crm-search">
+            <input type="text" id="crm-search" placeholder="Pesquisar leads..." />
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Nome</th>
+                <th>Email</th>
+                <th>Telefone</th>
+                <th>Estágio</th>
+                <th>Valor</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="leads-table">
+              <tr><td colspan="6" style="text-align:center">Nenhum lead cadastrado</td></tr>
+            </tbody>
+          </table>
+
+          <div class="funnel-modal" id="funnel-modal">
+            <h3>Funil Meta Ads</h3>
+            <div class="funnel-steps">
+              <div class="funnel-step active">
+                <span class="step-number">1</span>
+                <span class="step-label">Novos Leads</span>
+              </div>
+              <div class="funnel-step">
+                <span class="step-number">2</span>
+                <span class="step-label">Contato</span>
+              </div>
+              <div class="funnel-step">
+                <span class="step-number">3</span>
+                <span class="step-label">Proposta</span>
+              </div>
+              <div class="funnel-step">
+                <span class="step-number">4</span>
+                <span class="step-label">Fechado</span>
+              </div>
+              <div class="funnel-step">
+                <span class="step-number">5</span>
+                <span class="step-label">+ Nova Etapa</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="quad solar-quad" id="section-solar">
+        <h2>Painel Solar</h2>
+        <div class="solar-panel" id="solar-panel">
+          <div class="solar-production" id="solar-production">Carregando...</div>
+          <div class="solar-stats">
+            <div class="stat"><span>4.8 kW</span> Potência Instalada</div>
+            <div class="stat"><span>32.4 kWh</span> Gerado Hoje</div>
+            <div class="stat"><span>94%</span> Eficiência</div>
+          </div>
+        </div>
+        <button id="btn-solar-toggle" style="display:none;">Toggle</button>
+      </section>
     </main>
-    <a href="https://wa.me/5513997630654" class="whatsapp-fab">WhatsApp</a>
+  </div>
+
+  <!-- LGPD banner is created dynamically by ui.js showConsentBanner() when no consent is stored -->
+  <footer class="hud-footer">
+    LGPD Compliance: User Consent Recorded • Anonymous Telemetry • Privacy Policy | Data Export • Reset to Factory Defaults • Vercel/Netlify Ready
+  </footer>
+
+  <script type="module" src="js/main.js?v=11"></script>
 </body>
 </html>
